@@ -13,12 +13,12 @@ These rules apply to coding agents and human contributors. The project is a Java
 
 | Owner | Primary paths and work |
 |---|---|
-| Mensi | `backend/`, `infrastructure/`, Java business logic, DynamoDB integration and AWS deployment configuration. |
-| Damini | `frontend/`, React components, styling, responsive layouts and frontend tests. |
-| Shared | API contracts, authentication integration, documentation, integration tests, CI/CD and final demonstration. |
+| Mensi Borad | End-to-end implementation and integration across `frontend/`, `backend/` and `infrastructure/`, including React, Java business logic, data access, testing and deployment configuration. |
+| Damini Talaviya | Existing frontend and other teammate contributions remain preserved. No path is assigned exclusively to Damini for the current implementation. |
+| Shared history | Preserve prior API, design, documentation and teammate work. Mensi owns current end-to-end changes; coordinate before editing any path with active teammate work. |
 
-- `main` is the reviewed release branch; `develop` is integration. Use `feature/mensi-backend` for Mensi's backend work and `feature/damini-frontend` for Damini's frontend work. Start feature branches from the agreed `develop` revision.
-- Keep changes scoped to the owned paths. Shared-contract edits need an explicit review from both owners. Never force-push, amend or rewrite a teammate's published commit.
+- `main` is the reviewed release branch; `develop` is integration. Mensi owns the current end-to-end work on `feature/mensi-backend`, including frontend paths. Preserve existing teammate commits and contributions. Never force-push, amend or rewrite a teammate's published commit.
+- Keep changes scoped to Mensi's end-to-end ownership and the user-requested milestone. Preserve teammate work and coordinate before touching any path with an active edit.
 - Before a commit, inspect the staged diff and status. Stage only intended files. Never commit credentials, tokens, private keys, real worker information, `target/`, `node_modules/`, generated bundles, or local environment files.
 
 ## 3. Java and backend design

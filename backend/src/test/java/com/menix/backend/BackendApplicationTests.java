@@ -76,6 +76,16 @@ class BackendApplicationTests {
 	}
 
 	@Test
+	void protectedBusinessRoutesFailClosedWithoutAnAuthenticatedProfile() throws Exception {
+		HttpResponse<String> response = get("/api/v1/me");
+
+		assertEquals(401, response.statusCode());
+		assertTrue(response.body().contains("\"code\":\"UNAUTHENTICATED\""));
+		assertFalse(response.body().contains("W001"));
+		assertFalse(response.body().contains("stackTrace"));
+	}
+
+	@Test
 	void unsupportedMethodReturnsSafeClientError() throws Exception {
 		HttpRequest request = HttpRequest.newBuilder(uri("/api/v1/system/status"))
 				.header("Accept", "application/json")
