@@ -1,0 +1,18 @@
+{
+  "request": {
+    "action": "ACCEPT",
+    "reason": "Verified shift and site evidence support review.",
+    "evidenceRef": "SIM-REVIEW-001"
+  },
+  "headers": {
+    "If-Match": "\"case-2\"",
+    "Idempotency-Key": "demo-review-stale-001"
+  },
+  "httpStatus": 409,
+  "error": {
+    "code": "STALE_VERSION",
+    "message": "Another reviewer updated this case. Reload the latest details before deciding.",
+    "retryable": false,
+    "requestId": "demo-stale-001"
+  }
+}

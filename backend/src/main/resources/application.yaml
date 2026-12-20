@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: shramshield-backend
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    com.menix.backend: INFO
+  structured:
+    format:
+      console: logstash

@@ -1,0 +1,15 @@
+{
+  "workerId": "W001",
+  "programId": "P001",
+  "periodId": "DEC2026",
+  "caseId": "REQ-001",
+  "calculationRevision": 1,
+  "affectedShifts": 15,
+  "pendingShifts": 0,
+  "estimatedLossPaise": 1200000,
+  "confirmedSupportPaise": 500000,
+  "remainingGapPaise": 700000,
+  "currency": "INR",
+  "canRequestAssistance": false,
+  "snapshotAt": "2026-12-20T10:15:00+05:30"
+}

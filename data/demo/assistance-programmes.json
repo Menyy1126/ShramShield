@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "programId": "P001",
+      "programLabel": "Winter support - Demo programme",
+      "periodId": "DEC2026",
+      "periodLabel": "December 2026",
+      "coverageStart": "2026-12-01T00:00:00+05:30",
+      "coverageEnd": "2026-12-16T00:00:00+05:30",
+      "opensAt": "2026-12-16T00:00:00+05:30",
+      "closesAt": "2026-12-31T23:59:59+05:30",
+      "active": true,
+      "currency": "INR"
+    }
+  ],
+  "nextCursor": null
+}

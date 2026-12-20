@@ -1,0 +1,16 @@
+{
+  "caseId": "REQ-001",
+  "correctionId": "COR-WAGE-01",
+  "status": "PENDING",
+  "changes": [
+    {
+      "shiftId": "S16",
+      "expectedEvidenceVersion": 1,
+      "changeType": "WAGE",
+      "proposed": {
+        "verifiedShiftPayPaise": 85000
+      }
+    }
+  ],
+  "reason": "The agreed shift wage was recorded as 80000 paise instead of 85000 paise."
+}

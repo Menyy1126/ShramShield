@@ -1,0 +1,10 @@
+{
+  "shiftId": "S-PARTIAL-01",
+  "scheduledWorkingMinutes": 480,
+  "eligibleCancelledMinutes": 240,
+  "shiftPayPaise": 80000,
+  "expectedCancelledPayPaise": 40000,
+  "retainedPayPaise": 10000,
+  "lossPaise": 30000,
+  "rounding": "HALF_UP_ONCE_PER_SHIFT"
+}

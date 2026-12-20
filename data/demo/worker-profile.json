@@ -1,0 +1,15 @@
+{
+  "workerId": "W001",
+  "displayName": "Ramesh",
+  "occupation": "construction_worker",
+  "skillCodes": [
+    "excavation"
+  ],
+  "site": {
+    "siteId": "A",
+    "label": "Site A"
+  },
+  "dailyWagePaise": 80000,
+  "preferredLanguage": "hi",
+  "profileVersion": 1
+}
