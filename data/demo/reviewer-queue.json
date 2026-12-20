@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "caseId": "REQ-001",
+      "workerDisplayName": "Ramesh",
+      "programId": "P001",
+      "periodId": "DEC2026",
+      "status": "SUBMITTED",
+      "caseVersion": 1,
+      "calculationRevision": 1,
+      "estimatedLossPaise": 1200000,
+      "confirmedSupportPaise": 0,
+      "updatedAt": "2026-12-16T09:00:00+05:30"
+    }
+  ],
+  "nextCursor": null
+}

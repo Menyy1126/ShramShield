@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "siteId": "A",
+      "zoneId": "Z1",
+      "category": "BUILDING",
+      "activityCodes": [
+        "EXCAVATION"
+      ],
+      "contractorId": "K01",
+      "exemptions": []
+    },
+    {
+      "siteId": "B",
+      "zoneId": "Z1",
+      "category": "BUILDING",
+      "activityCodes": [
+        "EXCAVATION"
+      ],
+      "contractorId": "K01",
+      "exemptions": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "clause": "SIM-EXEMPT-A",
+          "evidenceRef": "SIM-SITE-B-A"
+        },
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "clause": "SIM-EXEMPT-B",
+          "evidenceRef": "SIM-SITE-B-B"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "shiftId": "B01",
+  "siteId": "B",
+  "classification": "EXEMPT",
+  "verificationStatus": "VERIFIED",
+  "applicableOrders": [
+    {
+      "orderId": "SIM-A",
+      "revision": 1,
+      "exemptionClause": "SIM-EXEMPT-A"
+    },
+    {
+      "orderId": "SIM-B",
+      "revision": 1,
+      "exemptionClause": "SIM-EXEMPT-B"
+    }
+  ],
+  "lossPaise": 0,
+  "reasonCode": "VERIFIED_EXEMPTION"
+}

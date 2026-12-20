@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "/api/v1/assistance-requests",
+  "idempotencyKey": "demo-submit-w001-p001-dec2026",
+  "request": {
+    "programId": "P001",
+    "periodId": "DEC2026",
+    "calculationRevision": 1
+  },
+  "outcome": "UNKNOWN_RESPONSE",
+  "retryPolicy": "Retry the identical body with the same key, then use the worker tuple lookup.",
+  "expectedResponse": {
+    "resolution": "CREATED",
+    "caseId": "REQ-001",
+    "status": "SUBMITTED",
+    "caseVersion": 1,
+    "calculationRevision": 1,
+    "estimatedLossPaise": 1200000,
+    "confirmedSupportPaise": 0,
+    "remainingGapPaise": 1200000
+  }
+}

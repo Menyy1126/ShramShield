@@ -1,0 +1,12 @@
+{
+  "shiftId": "S21",
+  "siteId": "A",
+  "workDate": "2026-12-14",
+  "classification": "AFFECTED",
+  "verificationStatus": "PENDING_REVIEW",
+  "payStatus": "UNKNOWN",
+  "evidenceVersion": 1,
+  "lossPaise": null,
+  "reasonCode": "PAYMENT_EVIDENCE_MISSING",
+  "nextActor": "CONTRACTOR"
+}

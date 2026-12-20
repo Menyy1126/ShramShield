@@ -1,0 +1,24 @@
+{
+  "caseId": "REQ-001",
+  "workerId": "W001",
+  "programId": "P001",
+  "periodId": "DEC2026",
+  "status": "SUPPORT_RECORDED",
+  "caseVersion": 6,
+  "calculationRevision": 2,
+  "estimatedLossPaise": 1040000,
+  "confirmedSupportPaise": 500000,
+  "remainingGapPaise": 540000,
+  "currency": "INR",
+  "receipts": [
+    {
+      "receiptId": "RC1",
+      "amountPaise": 500000,
+      "receivedOn": "2026-12-20",
+      "verified": true
+    }
+  ],
+  "allowedActions": [
+    "REPORT_CORRECTION"
+  ]
+}

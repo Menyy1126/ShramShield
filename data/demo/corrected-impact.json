@@ -1,0 +1,9 @@
+{
+  "workerId": "W001",
+  "periodId": "DEC2026",
+  "affectedShifts": 13,
+  "estimatedLossPaise": 1040000,
+  "confirmedSupportPaise": 500000,
+  "remainingGapPaise": 540000,
+  "revision": 2
+}

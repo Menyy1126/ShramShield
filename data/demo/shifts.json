@@ -1,0 +1,336 @@
+{
+  "items": [
+    {
+      "shiftId": "S01",
+      "siteId": "A",
+      "workDate": "2026-12-01",
+      "startAt": "2026-12-01T08:00:00+05:30",
+      "endAt": "2026-12-01T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S02",
+      "siteId": "A",
+      "workDate": "2026-12-02",
+      "startAt": "2026-12-02T08:00:00+05:30",
+      "endAt": "2026-12-02T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S03",
+      "siteId": "A",
+      "workDate": "2026-12-03",
+      "startAt": "2026-12-03T08:00:00+05:30",
+      "endAt": "2026-12-03T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S04",
+      "siteId": "A",
+      "workDate": "2026-12-04",
+      "startAt": "2026-12-04T08:00:00+05:30",
+      "endAt": "2026-12-04T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S05",
+      "siteId": "A",
+      "workDate": "2026-12-05",
+      "startAt": "2026-12-05T08:00:00+05:30",
+      "endAt": "2026-12-05T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S06",
+      "siteId": "A",
+      "workDate": "2026-12-06",
+      "startAt": "2026-12-06T08:00:00+05:30",
+      "endAt": "2026-12-06T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S07",
+      "siteId": "A",
+      "workDate": "2026-12-07",
+      "startAt": "2026-12-07T08:00:00+05:30",
+      "endAt": "2026-12-07T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S08",
+      "siteId": "A",
+      "workDate": "2026-12-08",
+      "startAt": "2026-12-08T08:00:00+05:30",
+      "endAt": "2026-12-08T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        },
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S09",
+      "siteId": "A",
+      "workDate": "2026-12-09",
+      "startAt": "2026-12-09T08:00:00+05:30",
+      "endAt": "2026-12-09T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        },
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S10",
+      "siteId": "A",
+      "workDate": "2026-12-10",
+      "startAt": "2026-12-10T08:00:00+05:30",
+      "endAt": "2026-12-10T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-A",
+          "revision": 1,
+          "sourceRef": "SIM-REF-A"
+        },
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S11",
+      "siteId": "A",
+      "workDate": "2026-12-11",
+      "startAt": "2026-12-11T08:00:00+05:30",
+      "endAt": "2026-12-11T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S12",
+      "siteId": "A",
+      "workDate": "2026-12-12",
+      "startAt": "2026-12-12T08:00:00+05:30",
+      "endAt": "2026-12-12T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S13",
+      "siteId": "A",
+      "workDate": "2026-12-13",
+      "startAt": "2026-12-13T08:00:00+05:30",
+      "endAt": "2026-12-13T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S14",
+      "siteId": "A",
+      "workDate": "2026-12-14",
+      "startAt": "2026-12-14T08:00:00+05:30",
+      "endAt": "2026-12-14T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    },
+    {
+      "shiftId": "S15",
+      "siteId": "A",
+      "workDate": "2026-12-15",
+      "startAt": "2026-12-15T08:00:00+05:30",
+      "endAt": "2026-12-15T16:00:00+05:30",
+      "scheduledWorkingMinutes": 480,
+      "classification": "AFFECTED",
+      "verificationStatus": "VERIFIED",
+      "payStatus": "UNPAID",
+      "evidenceVersion": 1,
+      "applicableOrders": [
+        {
+          "orderId": "SIM-B",
+          "revision": 1,
+          "sourceRef": "SIM-REF-B"
+        }
+      ],
+      "lossPaise": 80000,
+      "reasonCode": "RESTRICTION_CANCELLED_UNPAID"
+    }
+  ],
+  "nextCursor": null,
+  "calculationRevision": 1
+}

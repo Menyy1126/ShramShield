@@ -226,7 +226,7 @@ Server derives totals from verified calculation and distinct confirmed receipts.
 
 ### API-05 · Report a correction on an existing case
 
-**POST `/api/v1/me/corrections`** · Auth: `WORKER`. Headers: `Authorization`, `Content-Type`, `Idempotency-Key`, `If-Match: "case-6"`. Success `201`; errors `400`, `401`, `403`, `404`, `409`, `429`, `500`, `503`. Related component: W06.
+**POST `/api/v1/me/corrections`** · Auth: `WORKER`. Headers: `Authorization`, `Content-Type`, `Idempotency-Key`, `If-Match: "case-4"`. Success `201`; errors `400`, `401`, `403`, `404`, `409`, `429`, `500`, `503`. Related component: W06.
 
 ```json
 {
@@ -251,7 +251,7 @@ Server derives totals from verified calculation and distinct confirmed receipts.
 }
 ```
 
-Require 1–15 distinct shifts, the worker's own case, current evidence versions, a reason of 1–500 characters and changes allowed for the selected `changeType`. The server does not accept a new total. Only one correction may be pending for a case. Success returns `{ "correctionId": "COR-001", "caseId": "REQ-001", "status": "PENDING", "correctionVersion": 1, "caseVersion": 7 }`. The last verified calculation and receipt remain unchanged pending review. A same-key retry returns the same correction ID; a competing report gets `409 STALE_VERSION` or `409 EVIDENCE_CHANGED`.
+Require 1–15 distinct shifts, the worker's own case, current evidence versions, a reason of 1–500 characters and changes allowed for the selected `changeType`. The server does not accept a new total. Only one correction may be pending for a case. Success returns `{ "correctionId": "COR-001", "caseId": "REQ-001", "status": "PENDING", "correctionVersion": 1, "caseVersion": 5 }`. The last verified calculation and receipt remain unchanged pending review. A same-key retry returns the same correction ID; a competing report gets `409 STALE_VERSION` or `409 EVIDENCE_CHANGED`.
 
 **Pre-case disagreement:** this endpoint requires an existing case. Before a case, the worker sees the disputed shift as pending and is directed to the assigned contractor for reverification. The P0 demo uses prepared synthetic attestations; the contractor workspace and its write API are P2. Do not count disputed time or create a correction-only assistance case.
 
@@ -326,7 +326,7 @@ Response includes `caseId`, `workerId` where permitted, `programId`, `periodId`,
   "programId": "P001",
   "periodId": "DEC2026",
   "status": "SUPPORT_RECORDED",
-  "caseVersion": 6,
+  "caseVersion": 4,
   "calculationRevision": 1,
   "estimatedLossPaise": 1200000,
   "confirmedSupportPaise": 500000,
@@ -345,7 +345,7 @@ Response includes `caseId`, `workerId` where permitted, `programId`, `periodId`,
 {
   "items": [
     { "eventId": "EVT-001", "action": "CASE_CREATED", "status": "SUBMITTED", "caseVersion": 1, "calculationRevision": 1, "occurredAt": "2026-12-16T09:00:00+05:30", "reason": null },
-    { "eventId": "EVT-006", "action": "RECEIPT_CONFIRMED", "status": "SUPPORT_RECORDED", "caseVersion": 6, "calculationRevision": 1, "occurredAt": "2026-12-20T10:15:00+05:30", "reason": "Simulated receipt verified." }
+    { "eventId": "EVT-004", "action": "RECEIPT_CONFIRMED", "status": "SUPPORT_RECORDED", "caseVersion": 4, "calculationRevision": 1, "occurredAt": "2026-12-20T10:15:00+05:30", "reason": "Simulated receipt verified." }
   ],
   "nextCursor": null
 }
@@ -484,7 +484,7 @@ Require verified source status and a revision that passes the order validation r
     { "shiftId": "S15", "oldEvidenceVersion": 1, "newEvidenceVersion": 2, "oldPayStatus": "UNPAID", "newPayStatus": "PAID" }
   ],
   "reviewReason": "Synthetic contractor records verified.",
-  "caseVersion": 8
+  "caseVersion": 6
 }
 ```
 
@@ -497,7 +497,7 @@ The endpoint returns the correction's original proposal plus decision and curren
 ```json
 {
   "decision": "VERIFY",
-  "expectedCaseVersion": 7,
+  "expectedCaseVersion": 5,
   "reason": "The contractor confirmed both shifts were paid.",
   "evidenceRef": "SIM-PAYROLL-14-15"
 }
@@ -565,7 +565,7 @@ The server calculates `remainingGapPaise = max(0, estimatedLossPaise - confirmed
 {
   "caseId": "REQ-001",
   "status": "ACCEPTED",
-  "caseVersion": 4,
+  "caseVersion": 3,
   "calculationRevision": 1,
   "estimatedLossPaise": 1200000,
   "confirmedSupportPaise": 0,

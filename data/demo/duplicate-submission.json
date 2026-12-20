@@ -1,0 +1,20 @@
+{
+  "request": {
+    "programId": "P001",
+    "periodId": "DEC2026",
+    "calculationRevision": 1
+  },
+  "headers": {
+    "Idempotency-Key": "demo-submit-w001-p001-dec2026"
+  },
+  "response": {
+    "resolution": "EXISTING",
+    "caseId": "REQ-001",
+    "status": "SUBMITTED",
+    "caseVersion": 1,
+    "calculationRevision": 1,
+    "estimatedLossPaise": 1200000,
+    "confirmedSupportPaise": 0,
+    "remainingGapPaise": 1200000
+  }
+}

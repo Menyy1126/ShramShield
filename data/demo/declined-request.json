@@ -1,0 +1,17 @@
+{
+  "caseId": "REQ-004",
+  "workerId": "W004",
+  "programId": "P001",
+  "periodId": "DEC2026",
+  "status": "DECLINED",
+  "caseVersion": 5,
+  "calculationRevision": 1,
+  "estimatedLossPaise": 320000,
+  "confirmedSupportPaise": 0,
+  "remainingGapPaise": 320000,
+  "currency": "INR",
+  "decisionReason": "The submitted evidence did not verify unpaid cancellation.",
+  "allowedActions": [
+    "REQUEST_APPEAL"
+  ]
+}

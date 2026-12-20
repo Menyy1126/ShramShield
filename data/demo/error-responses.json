@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "httpStatus": 401,
+      "error": {
+        "code": "TOKEN_EXPIRED",
+        "message": "Your session has ended. Sign in again.",
+        "retryable": false,
+        "requestId": "demo-auth-001"
+      }
+    },
+    {
+      "httpStatus": 404,
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "The requested resource was not found.",
+        "retryable": false,
+        "requestId": "demo-not-found-001"
+      }
+    },
+    {
+      "httpStatus": 409,
+      "error": {
+        "code": "STALE_VERSION",
+        "message": "Another reviewer updated this case. Reload the latest details before deciding.",
+        "retryable": false,
+        "requestId": "demo-stale-001"
+      }
+    },
+    {
+      "httpStatus": 503,
+      "error": {
+        "code": "OUTCOME_UNKNOWN",
+        "message": "The request outcome could not be confirmed. Check status and retry with the same key.",
+        "retryable": true,
+        "requestId": "demo-retry-001"
+      }
+    }
+  ]
+}

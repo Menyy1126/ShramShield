@@ -9,7 +9,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health
   endpoint:
     health:
       show-details: never
@@ -17,4 +17,7 @@ management:
 logging:
   level:
     root: INFO
-    com.menix.backend: DEBUG
+    com.menix.backend: INFO
+  structured:
+    format:
+      console: logstash

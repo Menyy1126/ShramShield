@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "eventId": "EVT-001",
+      "action": "CASE_CREATED",
+      "status": "SUBMITTED",
+      "caseVersion": 1,
+      "calculationRevision": 1,
+      "occurredAt": "2026-12-16T09:00:00+05:30",
+      "reason": null
+    },
+    {
+      "eventId": "EVT-002",
+      "action": "REVIEW_STARTED",
+      "status": "UNDER_REVIEW",
+      "caseVersion": 2,
+      "calculationRevision": 1,
+      "occurredAt": "2026-12-18T09:00:00+05:30",
+      "reason": "Evidence review started."
+    },
+    {
+      "eventId": "EVT-003",
+      "action": "ACCEPTED",
+      "status": "ACCEPTED",
+      "caseVersion": 3,
+      "calculationRevision": 1,
+      "occurredAt": "2026-12-19T09:00:00+05:30",
+      "reason": "Verified shift and site evidence support review."
+    },
+    {
+      "eventId": "EVT-004",
+      "action": "RECEIPT_CONFIRMED",
+      "status": "SUPPORT_RECORDED",
+      "caseVersion": 4,
+      "calculationRevision": 1,
+      "occurredAt": "2026-12-20T10:00:00+05:30",
+      "reason": "Simulated receipt verified."
+    },
+    {
+      "eventId": "EVT-005",
+      "action": "CORRECTION_REPORTED",
+      "status": "SUPPORT_RECORDED",
+      "caseVersion": 5,
+      "calculationRevision": 1,
+      "occurredAt": "2026-12-20T10:10:00+05:30",
+      "reason": "Two shifts were reported paid."
+    },
+    {
+      "eventId": "EVT-006",
+      "action": "CORRECTION_VERIFIED",
+      "status": "SUPPORT_RECORDED",
+      "caseVersion": 6,
+      "calculationRevision": 2,
+      "occurredAt": "2026-12-20T10:15:00+05:30",
+      "reason": "Both shifts were confirmed paid."
+    }
+  ],
+  "nextCursor": null
+}
