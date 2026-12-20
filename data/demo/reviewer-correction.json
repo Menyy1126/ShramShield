@@ -1,0 +1,26 @@
+{
+  "correctionId": "COR-001",
+  "caseId": "REQ-001",
+  "reporterId": "demo-worker-W001",
+  "status": "PENDING",
+  "correctionVersion": 1,
+  "beforeRevision": 1,
+  "expectedCaseVersion": 5,
+  "reason": "The contractor confirmed that two shifts were paid.",
+  "changes": [
+    {
+      "shiftId": "S14",
+      "expectedEvidenceVersion": 1,
+      "changeType": "PAYMENT_STATUS",
+      "proposedPayStatus": "PAID",
+      "proposedRetainedPayPaise": 80000
+    },
+    {
+      "shiftId": "S15",
+      "expectedEvidenceVersion": 1,
+      "changeType": "PAYMENT_STATUS",
+      "proposedPayStatus": "PAID",
+      "proposedRetainedPayPaise": 80000
+    }
+  ]
+}

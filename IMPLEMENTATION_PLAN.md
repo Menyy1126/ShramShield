@@ -33,8 +33,8 @@ The PRD defines exactly 18 P0 identifiers. Each has an implementation milestone 
 ## 2. Critical path and parallel work
 
 1. **M1 baseline recovery is the start gate.** Do not implement feature work until a fresh artifact contains the status controller and passes its health/status checks.
-2. **M2 locks the contract.** Mensi and Damini agree to the exact `API.md` fields and fixture values before wiring client and backend.
-3. **Parallel lanes after M2:** Damini can build M3 against the contract fixtures while Mensi builds M4 engines and starts the M5 DynamoDB read/write spike. Cognito configuration and authorization review start during M1/M2; public route exposure stays blocked until M7 passes.
+2. **M2 locks the contract.** Mensi owns the end-to-end implementation against the exact `API.md` fields and fixture values, preserving prior contributions and checking shared-contract implications.
+3. **Single end-to-end owner after M2:** Mensi implements the client and backend together, with business engines and persistence boundaries kept independently testable. Cognito configuration and authorization review start during M1/M2; public route exposure stays blocked until M7 passes.
 4. **M6 integrates the same records end to end.** Pair on first submission, reviewer receipt and correction. Use one isolated AWS table and one synthetic case fixture.
 5. **M8 verifies the release gates.** Stop for unresolved correctness, duplicate, ownership, audit or transaction failures. Never replace a failing AWS proof with a local fixture claim.
 6. M9 hosted delivery is conditional on the exact Boot 4.2.1 Lambda adapter gate, Cognito checks, AWS access and a cost cap. M10 records only evidence produced by the demonstrated revision.
@@ -62,7 +62,7 @@ If available time is short, protect the baseline, shared contract, exact calcula
 
 ### MILESTONE 2 — Shared API Contract
 
-**Goal:** make both developers implement the same wire contract. **Owners:** Mensi and Damini. **Estimate:** 2 person-hours. **Dependencies:** M1. **Requirement:** ENG-002.
+**Goal:** make all application surfaces implement the same wire contract. **Owner:** Mensi. Existing teammate contributions remain preserved. **Estimate:** 2 person-hours. **Dependencies:** M1. **Requirement:** ENG-002.
 
 | Task | Files affected | Acceptance and test requirement |
 |---|---|---|
@@ -71,13 +71,13 @@ If available time is short, protect the baseline, shared contract, exact calcula
 
 **Completion checklist:**
 
-- [ ] Both owners sign off on contract and fixture IDs.
+- [ ] Mensi verifies contract and fixture IDs across the application.
 - [ ] No total, role or worker ID is client-authoritative.
 - [ ] Frontend and backend examples are byte-for-byte equivalent for shared payloads.
 
 ### MILESTONE 3 — Frontend Foundation
 
-**Goal:** build the P0 shell and worker/coordinator navigation. **Owner:** Damini. **Estimate:** 6 person-hours. **Dependencies:** M1 and M2. **Requirements:** FR-007, FR-008, UX-001.
+**Goal:** build the P0 shell and worker/coordinator navigation. **Owner:** Mensi. Preserve existing frontend contributions. **Estimate:** 6 person-hours. **Dependencies:** M1 and M2. **Requirements:** FR-007, FR-008, UX-001.
 
 | Task | Files affected | Acceptance and test requirement |
 |---|---|---|
@@ -130,7 +130,7 @@ If available time is short, protect the baseline, shared contract, exact calcula
 
 ### MILESTONE 6 — End-to-End Assistance Workflow
 
-**Goal:** connect worker, reviewer, receipt and correction using one persistent case. **Owners:** Mensi and Damini. **Estimate:** 8 person-hours. **Dependencies:** M2, M4, M5 and M7 local authentication boundary. **Requirements:** FR-004–FR-008, NFR-002, UX-001.
+**Goal:** connect worker, reviewer, receipt and correction using one persistent case. **Owner:** Mensi. Preserve existing frontend contributions. **Estimate:** 8 person-hours. **Dependencies:** M2, M4, M5 and M7 local authentication boundary. **Requirements:** FR-004–FR-008, NFR-002, UX-001.
 
 | Task | Files affected | Acceptance and test requirement |
 |---|---|---|
@@ -148,7 +148,7 @@ If available time is short, protect the baseline, shared contract, exact calcula
 
 ### MILESTONE 7 — Authentication and Security
 
-**Goal:** validate identity and scope before any public protected route. **Owners:** Mensi (backend/token and policy), Damini (managed sign-in and route states); shared review. **Estimate:** 6 person-hours. **Dependencies:** begin design/configuration during M1/M2; public verification needs the contract and deployed identity settings. **Requirements:** SEC-001 and SEC-002.
+**Goal:** validate identity and scope before any public protected route. **Owner:** Mensi end to end. Preserve existing teammate contributions. **Estimate:** 6 person-hours. **Dependencies:** begin design/configuration during M1/M2; public verification needs the contract and deployed identity settings. **Requirements:** SEC-001 and SEC-002.
 
 | Task | Files affected | Acceptance and test requirement |
 |---|---|---|
@@ -165,7 +165,7 @@ If available time is short, protect the baseline, shared contract, exact calcula
 
 ### MILESTONE 8 — Testing
 
-**Goal:** produce evidence for all core correctness and safety claims. **Owners:** Mensi (backend/integration/concurrency), Damini (UI/accessibility), shared end-to-end. **Estimate:** 8 person-hours. **Dependencies:** M3–M7. **Requirements:** NFR-002–004 and SEC-001–003.
+**Goal:** produce evidence for all core correctness and safety claims. **Owner:** Mensi end to end. Preserve prior frontend test contributions. **Estimate:** 8 person-hours. **Dependencies:** M3–M7. **Requirements:** NFR-002–004 and SEC-001–003.
 
 | Task | Files affected | Acceptance and test requirement |
 |---|---|---|
@@ -182,7 +182,7 @@ If available time is short, protect the baseline, shared contract, exact calcula
 
 ### MILESTONE 9 — Deployment
 
-**Goal:** deploy only after security and Lambda compatibility gates pass. **Owner:** Mensi for SAM/API Gateway/backend/DynamoDB/CloudWatch; Damini for Amplify frontend; shared CI. **Estimate:** 6 person-hours. **Dependencies:** M1, M5, M7, M8 and cost approval. **Priority:** P1 delivery; P0 AWS database proof can run from the isolated local application.
+**Goal:** deploy only after security and Lambda compatibility gates pass. **Owner:** Mensi end to end for SAM/API Gateway/backend/DynamoDB/CloudWatch and frontend hosting. **Estimate:** 6 person-hours. **Dependencies:** M1, M5, M7, M8 and cost approval. **Priority:** P1 delivery; P0 AWS database proof can run from the isolated local application.
 
 | Task | Files affected | Acceptance and test requirement |
 |---|---|---|
@@ -200,7 +200,7 @@ If available time is short, protect the baseline, shared contract, exact calcula
 
 ### MILESTONE 10 — Submission
 
-**Goal:** present the verified product and honest evidence. **Owners:** Mensi and Damini. **Estimate:** 3 person-hours. **Dependencies:** M1 and the highest completed product gate. **Requirements:** PRD section 14 and the P0 gates shown in the coverage map; ENG-004 and SEC-004 apply when hosted delivery is claimed.
+**Goal:** present the verified product and honest evidence. **Owner:** Mensi, preserving teammate contributions. **Estimate:** 3 person-hours. **Dependencies:** M1 and the highest completed product gate. **Requirements:** PRD section 14 and the P0 gates shown in the coverage map; ENG-004 and SEC-004 apply when hosted delivery is claimed.
 
 | Task | Files affected | Acceptance and test requirement |
 |---|---|---|
