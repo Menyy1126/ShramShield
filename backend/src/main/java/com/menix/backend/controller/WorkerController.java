@@ -78,8 +78,10 @@ public class WorkerController {
                                                                       @RequestHeader(value = "Idempotency-Key", required = false) String key,
                                                                       HttpServletRequest request) {
         CorrectionReportResponse result = corrections.report(actor(request), body, ifMatch, key);
-        return ResponseEntity.status(HttpStatus.CREATED).header("ETag", "\"correction-" + result.correctionVersion() + "\"")
-                .header("Idempotency-Replayed", Boolean.toString(idempotency.wasReplay())).body(result);
+        boolean replayed = idempotency.wasReplay();
+        return ResponseEntity.status(replayed ? HttpStatus.OK : HttpStatus.CREATED)
+                .header("ETag", "\"correction-" + result.correctionVersion() + "\"")
+                .header("Idempotency-Replayed", Boolean.toString(replayed)).body(result);
     }
 
     private ActorPrincipal actor(HttpServletRequest request) { return actors.current(request); }

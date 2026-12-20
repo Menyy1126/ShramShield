@@ -9,7 +9,8 @@ public record ImpactAssessment(
         String periodId,
         String caseId,
         int calculationRevision,
-        int affectedShifts,
+        int restrictionAffectedShifts,
+        int verifiedUnpaidShifts,
         int pendingShifts,
         Long estimatedLossPaise,
         long confirmedSupportPaise,
@@ -20,7 +21,9 @@ public record ImpactAssessment(
         List<IncomeLossBreakdown> breakdowns
 ) {
     public ImpactAssessment {
-        if (workerId == null || workerId.isBlank() || calculationRevision <= 0 || affectedShifts < 0
+        if (workerId == null || workerId.isBlank() || calculationRevision <= 0
+                || restrictionAffectedShifts < 0 || verifiedUnpaidShifts < 0
+                || verifiedUnpaidShifts > restrictionAffectedShifts
                 || pendingShifts < 0 || confirmedSupportPaise < 0 || snapshotAt == null) {
             throw new IllegalArgumentException("Impact assessment values are invalid.");
         }
@@ -29,5 +32,9 @@ public record ImpactAssessment(
             throw new IllegalArgumentException("Impact totals cannot be negative.");
         }
         breakdowns = List.copyOf(breakdowns);
+    }
+
+    public int affectedShifts() {
+        return restrictionAffectedShifts;
     }
 }

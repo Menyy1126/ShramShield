@@ -15,6 +15,8 @@ import java.net.InetAddress;
 @Profile("demo")
 public class DemoPrincipalProvider implements ActorPrincipalProvider {
     private final ActorRole role;
+    @Value("${shramshield.demo.shared:false}") private boolean shared;
+    @Value("${shramshield.demo.review-port:8082}") private int reviewPort;
 
     public DemoPrincipalProvider(@Value("${shramshield.demo.actor-role:WORKER}") ActorRole role) {
         this.role = role;
@@ -31,8 +33,9 @@ public class DemoPrincipalProvider implements ActorPrincipalProvider {
             throw new DomainException(HttpStatus.FORBIDDEN, "DEMO_LOOPBACK_ONLY",
                     "The local demonstration profile accepts loopback requests only.");
         }
-        return role == ActorRole.WORKER
+        ActorRole localRole = shared ? (request.getLocalPort() == reviewPort ? ActorRole.COORDINATOR : ActorRole.WORKER) : role;
+        return localRole == ActorRole.WORKER
                 ? new ActorPrincipal("demo-worker-W001", ActorRole.WORKER, "W001", "A")
-                : new ActorPrincipal("demo-coordinator-R01", role, null, "A");
+                : new ActorPrincipal("demo-coordinator-R01", localRole, null, "A");
     }
 }

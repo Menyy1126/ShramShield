@@ -32,6 +32,10 @@ public class UnavailableShramShieldRepository implements ShramShieldRepository {
     public List<CalculationRevision> findCalculationRevisions(String id) { throw unavailable(); }
     public void commitCorrection(List<Shift> updatedShifts, CalculationRevision revision,
                                  AssistanceCase updatedCase, Correction correction) { throw unavailable(); }
+    public List<AssistanceCase> visibleCases(ActorPrincipal actor, String period) { throw unavailable(); }
+    public List<CaseEvent> history(String caseId) { throw unavailable(); }
+    public void advance(AssistanceCase before, AssistanceCase after, CaseEvent event, AssistanceReceipt receipt,
+                 String evidenceRef, ActorPrincipal actor) { throw unavailable(); }
     public String nextCorrectionId() { throw unavailable(); }
     public String nextCaseId() { throw unavailable(); }
 }

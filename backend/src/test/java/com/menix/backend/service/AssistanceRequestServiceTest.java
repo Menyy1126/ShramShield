@@ -37,7 +37,7 @@ class AssistanceRequestServiceTest {
         when(repository.findProgrammes("DEC2026")).thenReturn(List.of(programme));
         when(repository.findCase("W001", "P001", "DEC2026")).thenReturn(Optional.empty());
         when(impactService.impact(actor, "P001", "DEC2026")).thenReturn(new ImpactResponse("W001", "P001", "DEC2026",
-                null, 1, 15, 0, 1_200_000L, 0, 1_200_000L, "INR", true, Instant.now()));
+                null, 1, 15, 15, 15, 0, 1_200_000L, 0, 1_200_000L, "INR", true, Instant.now()));
         when(repository.nextCaseId()).thenReturn("REQ-001");
         IncomeLossBreakdown line = new IncomeLossBreakdown("S01", 480, 80_000L, 0L, 80_000L, "LOSS", "synthetic", List.of());
         when(impactService.snapshotLines(actor, "DEC2026")).thenReturn(List.of(line));

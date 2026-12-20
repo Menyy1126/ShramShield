@@ -49,10 +49,10 @@ public class CorrectionService {
     public CorrectionReportResponse report(ActorPrincipal actor, CorrectionReportRequest request,
                                            String ifMatch, String key) {
         requireRole(actor, ActorRole.WORKER);
-        return idempotency.execute(actor.subjectId(), "POST:/api/v1/me/corrections", key,
-                ifMatch + "\u0000" + request, () -> {
+        return idempotency.execute(actor, "POST:/api/v1/me/corrections", key,
+                ifMatch, request, CorrectionReportResponse.class, () -> {
                     AssistanceCase current = repository.findCaseById(request.caseId()).orElseThrow(CorrectionService::notFound);
-                    if (!current.workerId().equals(actor.workerId()) || !current.programId().equals(request.programId())
+                    if (!actor.permits(current) || !current.programId().equals(request.programId())
                             || !current.periodId().equals(request.periodId())) throw notFound();
                     requireEtag(ifMatch, "case", current.caseVersion());
                     if (current.pendingCorrectionId() != null) throw conflict("CORRECTION_PENDING", "A correction is already awaiting review.");
@@ -99,31 +99,22 @@ public class CorrectionService {
     public CorrectionResponse get(ActorPrincipal actor, String correctionId) {
         Correction correction = repository.findCorrection(correctionId).orElseThrow(CorrectionService::notFound);
         AssistanceCase assistanceCase = repository.findCaseById(correction.caseId()).orElseThrow(CorrectionService::notFound);
-        if (actor.role() == ActorRole.WORKER && !assistanceCase.workerId().equals(actor.workerId())) throw notFound();
-        if (actor.role() == ActorRole.COORDINATOR) {
-            boolean assigned = repository.findWorker(assistanceCase.workerId())
-                    .map(worker -> worker.siteId().equals(actor.siteId())).orElse(false);
-            if (!assigned) throw notFound();
-        } else if (actor.role() != ActorRole.WORKER) {
-            throw notFound();
-        }
+        if (!actor.permits(assistanceCase)) throw notFound();
         return correctionResponse(correction, assistanceCase.caseVersion());
     }
 
     public CorrectionComparisonResponse review(ActorPrincipal actor, String correctionId,
                                                CorrectionReviewRequest request, String ifMatch, String key) {
         requireRole(actor, ActorRole.COORDINATOR);
-        return idempotency.execute(actor.subjectId(), "PATCH:/api/v1/corrections/" + correctionId + "/review",
-                key, ifMatch + "\u0000" + request, () -> {
+        return idempotency.execute(actor, "PATCH:/api/v1/corrections/" + correctionId + "/review",
+                key, ifMatch, request, CorrectionComparisonResponse.class, () -> {
                     Correction correction = repository.findCorrection(correctionId).orElseThrow(CorrectionService::notFound);
+                    AssistanceCase current = repository.findCaseById(correction.caseId()).orElseThrow(CorrectionService::notFound);
+                    if (!actor.permits(current)) throw notFound();
                     requireEtag(ifMatch, "correction", correction.correctionVersion());
                     if (correction.status() != CorrectionStatus.PENDING) throw conflict("CORRECTION_ALREADY_REVIEWED", "This correction has already been decided.");
                     if (correction.reporterId().equals(actor.subjectId())) throw new DomainException(HttpStatus.FORBIDDEN,
                             "INDEPENDENT_REVIEW_REQUIRED", "The correction reporter cannot review the same correction.");
-                    AssistanceCase current = repository.findCaseById(correction.caseId()).orElseThrow(CorrectionService::notFound);
-                    boolean assigned = repository.findWorker(current.workerId())
-                            .map(worker -> worker.siteId().equals(actor.siteId())).orElse(false);
-                    if (!assigned) throw notFound();
                     if (current.caseVersion() != request.expectedCaseVersion() || current.caseVersion() != correction.expectedCaseVersion()
                             || !correction.correctionId().equals(current.pendingCorrectionId())) {
                         throw conflict("STALE_VERSION", "The case changed. Reload the latest details before deciding.");
@@ -136,7 +127,7 @@ public class CorrectionService {
                     if (request.decision() == CorrectionDecision.REJECT) {
                         AssistanceCase updatedCase = current.afterCorrection(current.estimatedLossPaise(), current.calculationRevision());
                         Correction rejected = correction.decided(actor.subjectId(), false, request.reason().trim(), Instant.now(),
-                                current.calculationRevision(), correction.changes());
+                                current.calculationRevision(), correction.changes(), request.evidenceRef());
                         repository.commitCorrection(List.of(), null, updatedCase, rejected);
                         return new CorrectionComparisonResponse(rejected.correctionId(), rejected.caseId(), rejected.status(),
                                 current.estimatedLossPaise(), current.estimatedLossPaise(), previousGap, updatedCase.remainingGapPaise(),
@@ -170,9 +161,10 @@ public class CorrectionService {
                             current.programId(), current.periodId(), current.caseId(), newRevision, lines, current.receipts(), Instant.now());
                     if (recalculated.estimatedLossPaise() == null) throw conflict("RECALCULATION_PENDING", "The correction leaves evidence pending and cannot be approved yet.");
                     AssistanceCase updatedCase = current.afterCorrection(recalculated.estimatedLossPaise(), newRevision);
-                    Correction verified = correction.decided(actor.subjectId(), true, request.reason().trim(), Instant.now(), newRevision, appliedChanges);
+                    Correction verified = correction.decided(actor.subjectId(), true, request.reason().trim(), Instant.now(), newRevision, appliedChanges, request.evidenceRef());
                     CalculationRevision revisedSnapshot = new CalculationRevision(current.caseId(), newRevision,
-                            recalculated.affectedShifts(), recalculated.pendingShifts(), recalculated.estimatedLossPaise(),
+                            recalculated.restrictionAffectedShifts(), recalculated.verifiedUnpaidShifts(),
+                            recalculated.pendingShifts(), recalculated.estimatedLossPaise(),
                             recalculated.confirmedSupportPaise(), recalculated.remainingGapPaise(), Instant.now(),
                             "Income was recalculated after verified correction.", recalculated.breakdowns());
                     repository.commitCorrection(updatedShifts, revisedSnapshot, updatedCase, verified);
@@ -189,7 +181,7 @@ public class CorrectionService {
         return new CorrectionResponse(correction.correctionId(), correction.caseId(), correction.status(),
                 correction.correctionVersion(), correction.beforeRevision(), correction.afterRevision(), correction.reason(),
                 correction.changes().stream().map(change -> new CorrectionResponse.Change(change.shiftId(), change.oldEvidenceVersion(),
-                        change.newEvidenceVersion(), change.oldPayStatus(), change.newPayStatus())).toList(), correction.reviewReason(), caseVersion);
+                        change.newEvidenceVersion(), change.oldPayStatus(), change.newPayStatus(), change.proposedPayStatus(), change.proposedRetainedPayPaise(), change.proposedScheduledPayPaise())).toList(), correction.reviewReason(), caseVersion);
     }
     private static void requireRole(ActorPrincipal actor, ActorRole role) {
         if (actor.role() != role) throw new DomainException(HttpStatus.FORBIDDEN, "FORBIDDEN", "This action is not available to this role.");

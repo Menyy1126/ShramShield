@@ -5,6 +5,7 @@ import java.util.List;
 /** Per-shift explanation; null loss means evidence is insufficient, not zero loss. */
 public record IncomeLossBreakdown(
         String shiftId,
+        int restrictionAffectedMinutes,
         int eligibleCancelledMinutes,
         Long expectedCancelledPayPaise,
         Long retainedPayPaise,
@@ -13,8 +14,15 @@ public record IncomeLossBreakdown(
         String explanation,
         List<RestrictionReference> applicableOrders
 ) {
+    public IncomeLossBreakdown(String shiftId, int eligibleCancelledMinutes, Long expectedCancelledPayPaise,
+                               Long retainedPayPaise, Long lossPaise, String reasonCode, String explanation,
+                               List<RestrictionReference> applicableOrders) {
+        this(shiftId, eligibleCancelledMinutes, eligibleCancelledMinutes, expectedCancelledPayPaise,
+                retainedPayPaise, lossPaise, reasonCode, explanation, applicableOrders);
+    }
+
     public IncomeLossBreakdown {
-        if (shiftId == null || shiftId.isBlank() || eligibleCancelledMinutes < 0
+        if (shiftId == null || shiftId.isBlank() || restrictionAffectedMinutes < 0 || eligibleCancelledMinutes < 0
                 || reasonCode == null || explanation == null) {
             throw new IllegalArgumentException("Income breakdown fields are required.");
         }

@@ -55,7 +55,9 @@ public class ImpactService {
         boolean canRequest = assistanceCase == null && programme.openAt(Instant.now())
                 && computed.pendingShifts() == 0 && loss != null && loss > 0;
         return new ImpactResponse(worker.workerId(), programId, periodId,
-                assistanceCase == null ? null : assistanceCase.caseId(), revision, computed.affectedShifts(),
+                assistanceCase == null ? null : assistanceCase.caseId(), revision,
+                computed.restrictionAffectedShifts(), computed.restrictionAffectedShifts(),
+                computed.verifiedUnpaidShifts(),
                 computed.pendingShifts(), loss, computed.confirmedSupportPaise(), gap, "INR", canRequest, Instant.now());
     }
 
@@ -79,7 +81,7 @@ public class ImpactService {
             if ("UNAFFECTED".equals(status) && !"UNAFFECTED".equals(classification)) continue;
             if ("PENDING_REVIEW".equals(status) && loss.lossPaise() != null) continue;
             response.add(new ShiftResponse(shift.shiftId(), shift.siteId(), shift.workDate(),
-                    shift.scheduledInterval().start(), shift.scheduledInterval().end(), shift.scheduledWorkingMinutes(),
+                    shift.scheduledInterval().start(), shift.scheduledInterval().end(), shift.scheduledWorkingMinutes(), restriction.affectedMinutes(), loss.expectedCancelledPayPaise(),
                     classification, loss.lossPaise() == null ? EvidenceStatus.PENDING_REVIEW : EvidenceStatus.VERIFIED,
                     shift.attendance().payStatus(),
                     shift.evidenceVersion(), restriction.applicableOrders(), loss.lossPaise(), loss.reasonCode()));

@@ -107,7 +107,10 @@ public class IncomeLossEngine {
             if (!references.add(ref)) throw new IllegalArgumentException("Duplicate assistance receipt reference.");
             if (receipt.verified()) support = Math.addExact(support, receipt.amountPaise());
         }
-        int affected = (int) uniqueLines.values().stream().filter(line -> line.eligibleCancelledMinutes() > 0).count();
+        int restrictionAffected = (int) uniqueLines.values().stream()
+                .filter(line -> line.restrictionAffectedMinutes() > 0).count();
+        int verifiedUnpaid = (int) uniqueLines.values().stream()
+                .filter(line -> line.lossPaise() != null && line.lossPaise() > 0).count();
         int pending = (int) uniqueLines.values().stream().filter(line -> line.lossPaise() == null).count();
         Long loss = null;
         Long gap = null;
@@ -117,7 +120,8 @@ public class IncomeLossEngine {
             loss = total;
             gap = Math.max(0L, Math.subtractExact(loss, support));
         }
-        return new ImpactAssessment(workerId, programId, periodId, caseId, revision, affected, pending,
+        return new ImpactAssessment(workerId, programId, periodId, caseId, revision, restrictionAffected,
+                verifiedUnpaid, pending,
                 loss, support, gap, "INR", pending == 0 && loss > 0 && caseId == null,
                 snapshotAt, List.copyOf(uniqueLines.values()));
     }
@@ -173,7 +177,10 @@ public class IncomeLossEngine {
 
     private IncomeLossBreakdown breakdown(Shift shift, int minutes, Long expected, Long retained, Long loss,
                                           String code, String explanation, RestrictionAssessment restriction) {
-        return new IncomeLossBreakdown(shift.shiftId(), minutes, expected, retained, loss, code, explanation,
-                restriction.applicableOrders());
+        int affectedMinutes = restriction.classification() == com.menix.backend.enums.RestrictionClassification.AFFECTED
+                || restriction.classification() == com.menix.backend.enums.RestrictionClassification.PENDING_REVIEW
+                ? restriction.affectedMinutes() : 0;
+        return new IncomeLossBreakdown(shift.shiftId(), affectedMinutes, minutes, expected, retained, loss,
+                code, explanation, restriction.applicableOrders());
     }
 }

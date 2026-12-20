@@ -30,7 +30,7 @@ public class WorkerProfileService {
 
     public WorkerProfileResponse register(ActorPrincipal actor, WorkerProfileCreateRequest request, String key) {
         requireWorker(actor);
-        return idempotency.execute(actor.subjectId(), "POST:/api/v1/me", key, request.toString(), () -> {
+        return idempotency.execute(actor, "POST:/api/v1/me", key, null, request, WorkerProfileResponse.class, () -> {
             if (repository.findWorker(actor.workerId()).isPresent()) {
                 throw conflict("PROFILE_EXISTS", "A profile is already registered for this identity.");
             }
@@ -49,7 +49,7 @@ public class WorkerProfileService {
         if (request.preferredLanguage() == null && request.skillCodes() == null) {
             throw bad("EMPTY_UPDATE", "At least one supported profile preference is required.");
         }
-        return idempotency.execute(actor.subjectId(), "PATCH:/api/v1/me", key, ifMatch + "\u0000" + request, () -> {
+        return idempotency.execute(actor, "PATCH:/api/v1/me", key, ifMatch, request, WorkerProfileResponse.class, () -> {
             Worker current = worker(actor.workerId());
             requireEtag(ifMatch, current.profileVersion());
             String language = request.preferredLanguage() == null ? current.preferredLanguage() : request.preferredLanguage();

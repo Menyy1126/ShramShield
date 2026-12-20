@@ -1,9 +1,9 @@
 # REST API contract
 
-**Proposed contract v1 · Team Menix · 20 December 2026**  
+**Contract v1 · Team Menix · 20 December 2026**
 [Product rules](PRD.md) · [Screen behaviour](DESIGN.md) · [Data model](DATABASE.md) · [Architecture](ARCHITECTURE.md)
 
-This is a shared implementation contract for the React client and Spring MVC backend. The business routes below are proposed and are not implemented yet. The two existing routes are preserved; their runtime behaviour still needs the baseline gate in `IMPLEMENTATION_PLAN.md`.
+This is the shared implementation contract for the React client and Spring MVC backend. The six case detail, history, worker-list, reviewer-queue, review and receipt routes (API-08–13) are implemented and covered by loopback demo tests. Case operations use the process-local demo adapter only; hosted authentication and durable DynamoDB writes remain unimplemented. A compiled route or fixture is not deployment or AWS evidence.
 
 PRD ENG-002 and DESIGN section 16 contain earlier candidate route spellings. Their product and screen rules remain authoritative; this file finalises the v1 route names from the requested endpoint list. The mapping is deliberate: `/workers/me` becomes `/me`; `/workers/me/impact` becomes `/me/impact`; `POST /workers` becomes authenticated `POST /me`; the general case list becomes the assigned-only `/reviewer/requests`; case transitions become `PATCH /assistance-requests/{id}/review`; and `/support` becomes `/receipts`. Worker correction reports use `/me/corrections`, while decisions use `/corrections/{id}/review`. The earlier `GET /sites/{siteId}/impact` is deferred with the P2 contractor workspace; P0 site reasons are available through scoped shifts, impact and restriction reads.
 
@@ -109,11 +109,11 @@ All errors use `application/json` and this shape. `fieldErrors` is omitted when 
 
 | HTTP | Stable codes and meaning | Client action |
 |---|---|---|
-| `400` | `VALIDATION_FAILED`, `INVALID_CURSOR`, `INVALID_FILTER` | Show safe field errors; correct input. Do not retry automatically. |
+| `400` | `VALIDATION_FAILED`, `INVALID_CURSOR`, `INVALID_FILTER`, `IDEMPOTENCY_KEY_REQUIRED` | Show safe field errors; correct input. Do not retry automatically. |
 | `401` | `AUTHENTICATION_REQUIRED`, `TOKEN_INVALID`, `TOKEN_EXPIRED` | Sign in again. Resolve any pending write by looking up the authorised case before retrying. |
 | `403` | `FORBIDDEN`, `ROLE_REQUIRED`, `ASSIGNMENT_REQUIRED` | Do not retry or reveal private data. |
 | `404` | `NOT_FOUND` | Includes unknown and out-of-scope individual records so guessed IDs reveal no data. |
-| `409` | `STALE_VERSION`, `IDEMPOTENCY_CONFLICT`, `PROFILE_EXISTS`, `CASE_REQUIRED`, `INVALID_TRANSITION`, `DUPLICATE_RECEIPT`, `EVIDENCE_CHANGED` | Reload current state or show the existing case. Never auto-replay a stale decision or changed payload. |
+| `409` | `STALE_VERSION`, `IDEMPOTENCY_CONFLICT`, `PROFILE_EXISTS`, `CASE_REQUIRED`, `INVALID_TRANSITION`, `DUPLICATE_RECEIPT`, `EVIDENCE_CHANGED`, `RECONCILIATION_REQUIRED` | Reload current state or show the existing case. Never auto-replay a stale decision or changed payload. |
 | `429` | `RATE_LIMITED` | Respect `Retry-After`; keep the same intent key for a write. |
 | `500` | `INTERNAL_ERROR` | Show a safe generic message and request ID. Do not repeat a write with a new key. |
 | `503` | `DEPENDENCY_UNAVAILABLE`, `OUTCOME_UNKNOWN` | For reads retry within limits. For writes check status and retry only the same intent with the same key and body. `Retry-After` is supplied when known. |
@@ -181,7 +181,9 @@ Allowed fields are `preferredLanguage` (`en` or `hi`) and `skillCodes` (unique s
   "periodId": "DEC2026",
   "caseId": "REQ-001",
   "calculationRevision": 1,
+  "restrictionAffectedShifts": 15,
   "affectedShifts": 15,
+  "verifiedUnpaidShifts": 15,
   "pendingShifts": 0,
   "estimatedLossPaise": 1200000,
   "confirmedSupportPaise": 0,
@@ -224,6 +226,8 @@ Server derives totals from verified calculation and distinct confirmed receipts.
 
 `lossPaise` is an integer for verified shifts and `null` for a pending line. For an exempt, unaffected, paid or excluded verified shift it is `0` with a reason. Each response contains at most one current evidence revision per stable `shiftId`; duplicate roster entries are a data-quality failure, not extra countable shifts.
 
+`restrictionAffectedShifts` counts shifts with verified restriction overlap, independent of whether cancelled time was unpaid. `verifiedUnpaidShifts` counts shifts with a positive, verified unpaid loss. `affectedShifts` is retained as a compatibility alias for `restrictionAffectedShifts`; it must not be used as the unpaid count. For the corrected demo revision the counts are 15 restricted and 13 verified unpaid.
+
 ### API-05 · Report a correction on an existing case
 
 **POST `/api/v1/me/corrections`** · Auth: `WORKER`. Headers: `Authorization`, `Content-Type`, `Idempotency-Key`, `If-Match: "case-4"`. Success `201`; errors `400`, `401`, `403`, `404`, `409`, `429`, `500`, `503`. Related component: W06.
@@ -251,7 +255,7 @@ Server derives totals from verified calculation and distinct confirmed receipts.
 }
 ```
 
-Require 1–15 distinct shifts, the worker's own case, current evidence versions, a reason of 1–500 characters and changes allowed for the selected `changeType`. The server does not accept a new total. Only one correction may be pending for a case. Success returns `{ "correctionId": "COR-001", "caseId": "REQ-001", "status": "PENDING", "correctionVersion": 1, "caseVersion": 5 }`. The last verified calculation and receipt remain unchanged pending review. A same-key retry returns the same correction ID; a competing report gets `409 STALE_VERSION` or `409 EVIDENCE_CHANGED`.
+Require 1–15 distinct shifts, the worker's own case, current evidence versions, a reason of 1–500 characters and changes allowed for the selected `changeType`. The server does not accept a new total. Only one correction may be pending for a case. Success returns `{ "correctionId": "COR-001", "caseId": "REQ-001", "status": "PENDING", "correctionVersion": 1, "caseVersion": 5 }`. The last verified calculation and receipt remain unchanged pending review. A new report returns `201`; a same-key retry returns the original response with HTTP `200` and `Idempotency-Replayed: true`. A competing report gets `409 STALE_VERSION` or `409 EVIDENCE_CHANGED`.
 
 **Pre-case disagreement:** this endpoint requires an existing case. Before a case, the worker sees the disputed shift as pending and is directed to the assigned contractor for reverification. The P0 demo uses prepared synthetic attestations; the contractor workspace and its write API are P2. Do not count disputed time or create a correction-only assistance case.
 
@@ -295,7 +299,7 @@ Programme labels are display text, IDs and dates are canonical server data. The 
 }
 ```
 
-Server derives worker identity and all money. It verifies the pair is active, the current calculation is positive and verified, no pending evidence blocks the amount, and the supplied revision is current. It conditionally creates the permanent `(workerId, programId, periodId)` claim, case, initial `CASE_CREATED` event and idempotency record in one DynamoDB transaction.
+Server derives worker identity and all money. It verifies the pair is active, the current calculation is positive and verified, no pending evidence blocks the amount, and the supplied revision is current. The demo adapter creates one case, its initial `CASE_CREATED` event and an idempotency result atomically within the process. This adapter does not provide durable claims or survive restart; the DynamoDB transaction below remains the required hosted implementation.
 
 ```json
 {
@@ -317,7 +321,9 @@ If the tuple is already claimed, return `200` with `resolution: "EXISTING"` and 
 
 **GET `/api/v1/assistance-requests/{id}`** · Auth: owner `WORKER` or `COORDINATOR` assigned to the case and organisation. Headers: `Authorization`, `Accept`. Success `200`; errors `401`, `403`, `404`, `503`. Related components: W05 and N02.
 
-Response includes `caseId`, `workerId` where permitted, `programId`, `periodId`, `status`, `caseVersion`, `calculationRevision`, `estimatedLossPaise`, `confirmedSupportPaise`, `remainingGapPaise`, `currency`, `timelineSummary`, `receipts`, `pendingCorrectionId` when present and `allowedActions`. It returns current case state, not an estimate from a stale list index.
+Response includes `caseId`, `workerId` where permitted, `programId`, `periodId`, `status`, `caseVersion`, `calculationRevision`, `estimatedLossPaise`, `confirmedSupportPaise`, `remainingGapPaise`, `currency`, `timelineSummary`, `receipts`, `pendingCorrectionId` when present, `allowedActions`, current calculation lines and revision summaries. A successful response includes `ETag: "case-<caseVersion>"`. It returns current case state, not an estimate from a stale list index.
+
+Each calculation line separates `restrictionAffectedMinutes` from `eligibleCancelledMinutes`; a shift can remain restriction-affected when verified pay reduces its loss to zero. Revision summaries expose both `restrictionAffectedShifts` and `verifiedUnpaidShifts`.
 
 ```json
 {
@@ -351,7 +357,7 @@ Response includes `caseId`, `workerId` where permitted, `programId`, `periodId`,
 }
 ```
 
-Events are append-only and ordered by case version. Worker projections redact internal actor identifiers and evidence references. A history read cannot change the case.
+Events are append-only and ordered by case version. Worker projections do not contain internal actor identifiers. A history read cannot change the case. The local demo adapter keeps this history only in process memory.
 
 ### API-10 · List or recover the worker's assistance requests
 
@@ -397,9 +403,9 @@ Allowed statuses are the lifecycle values in section 10. Apply organisation and 
 }
 ```
 
-P0 actions are `START_REVIEW` (`SUBMITTED` → `UNDER_REVIEW`) and `ACCEPT` (`UNDER_REVIEW` → `ACCEPTED`). P1 can enable `REQUEST_INFORMATION`, `RESUME_REVIEW`, `DECLINE` and `CLOSE` using the transition table in PRD.md. Reject actions not enabled or not valid for the current state. `reason` is required, 1–500 characters; `evidenceRef` is a synthetic/reference ID when required by the action. The assigned reviewer is derived from identity. Acceptance sets no receipt and does not change `confirmedSupportPaise`.
+P0 actions are `START_REVIEW` (`SUBMITTED` → `UNDER_REVIEW`) and `ACCEPT` (`UNDER_REVIEW` → `ACCEPTED`). Information requests, resubmission, decline, appeal and closure are not enabled and are rejected. `reason` is required, 1–500 characters; acceptance also requires an evidence reference. The assigned reviewer is derived from identity. Acceptance sets no receipt and does not change `confirmedSupportPaise`.
 
-Return the full current case snapshot with incremented `caseVersion`, `ETag: "case-<newVersion>"` and a single timeline event. A same-key retry returns that committed outcome. A different action at a stale ETag returns `409 STALE_VERSION`, preserves the newer state and creates no business event. Retain the draft reason in the client, reload, compare and require explicit reconfirmation.
+Return the full current case snapshot with incremented `caseVersion`, `ETag: "case-<newVersion>"` and a single timeline event. A same-key retry returns the original snapshot with HTTP `200` and `Idempotency-Replayed: true`. A different action at a stale ETag returns `409 STALE_VERSION`, preserves the newer state and creates no business event. Retain the draft reason in the client, reload, compare and require explicit reconfirmation.
 
 ### API-13 · Record a confirmed receipt
 
@@ -415,7 +421,7 @@ Return the full current case snapshot with incremented `caseVersion`, `ETag: "ca
 }
 ```
 
-Require a positive amount, valid received date not in the future, bounded IDs and evidence reference. The authenticated coordinator is the verifier. Only `ACCEPTED` or open `SUPPORT_RECORDED` cases accept a receipt. On commit, conditionally reserve the normalised provider/reference pair and atomically write receipt, totals, case state/version, event and operation result. `ACCEPTED` becomes `SUPPORT_RECORDED`; a later distinct receipt appends to that state. The server computes the total and gap. A repeated provider/reference cannot credit twice, even under a different idempotency key. Return the full case snapshot plus the new receipt and `ETag`. Flag an amount above the remaining gap for reconciliation; never create a negative gap or automatic debt.
+Require a positive integer amount in paise, valid received date not in the future, bounded IDs and evidence reference. The authenticated coordinator is the verifier. Only `ACCEPTED` or open `SUPPORT_RECORDED` cases accept a receipt. The demo adapter reserves the normalised provider/reference pair and updates the receipt, totals, case state/version and event under one process lock; durable transactionality is not provided. `ACCEPTED` becomes `SUPPORT_RECORDED`; a later distinct receipt appends to that state. The server computes the total and gap. A repeated provider/reference cannot credit twice, even under a different idempotency key. A new receipt returns `201`; same-key replay returns HTTP `200`, the original snapshot and `Idempotency-Replayed: true`. Both return the case ETag. An amount above the remaining gap returns `409 RECONCILIATION_REQUIRED` without recording it; never create a negative gap or automatic debt.
 
 ## 7. Restriction and correction endpoints
 
@@ -537,7 +543,9 @@ All money fields below are integer paise. The original and corrected calculation
 {
   "workerId": "W001",
   "periodId": "DEC2026",
+  "restrictionAffectedShifts": 15,
   "affectedShifts": 15,
+  "verifiedUnpaidShifts": 15,
   "estimatedLossPaise": 1200000,
   "confirmedSupportPaise": 500000,
   "remainingGapPaise": 700000,
@@ -549,7 +557,9 @@ All money fields below are integer paise. The original and corrected calculation
 {
   "workerId": "W001",
   "periodId": "DEC2026",
-  "affectedShifts": 13,
+  "restrictionAffectedShifts": 15,
+  "affectedShifts": 15,
+  "verifiedUnpaidShifts": 13,
   "estimatedLossPaise": 1040000,
   "confirmedSupportPaise": 500000,
   "remainingGapPaise": 540000,
@@ -557,7 +567,7 @@ All money fields below are integer paise. The original and corrected calculation
 }
 ```
 
-The server calculates `remainingGapPaise = max(0, estimatedLossPaise - confirmedSupportPaise)`. Acceptance alone does not change the confirmed amount. Record the correction as two shifts moving from unpaid to paid; do not change the two original records.
+The server calculates `remainingGapPaise = max(0, estimatedLossPaise - confirmedSupportPaise)`. `restrictionAffectedShifts` remains 15 across the correction because paid cancellations are still restriction-affected; `verifiedUnpaidShifts` falls from 15 to 13. `affectedShifts` remains a compatibility alias for the restriction count. Acceptance alone does not change the confirmed amount. Record the correction as two shifts moving from unpaid to paid; do not change the two original records.
 
 ### Zero confirmed support after acceptance
 

@@ -1,4 +1,5 @@
 # Compiled class file
+/.dynamodb-local/
 *.class
 
 # Log file
@@ -22,3 +23,50 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Spring Boot and Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# React and Node.js
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# AWS configuration
+.aws/
+.aws-sam/
+samconfig.local.toml
+
+# DynamoDB Local
+.dynamodb-local/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE configuration
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
