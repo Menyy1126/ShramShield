@@ -15,6 +15,8 @@ A worker can trace a loss estimate to verified unpaid cancellations, ask for ass
 | [SystemController](backend/src/main/java/com/menix/backend/controller/SystemController.java#L9-L22) reports `1.0.0` against Maven `0.0.1-SNAPSHOT`. The ignored `backend/target/backend-0.0.1-SNAPSHOT.jar` contains `BackendApplication.class` but no `SystemController.class`. [One context test](backend/src/test/java/com/menix/backend/BackendApplicationTests.java) only loads the context. | A fresh packaged run must prove the controller, health and build version. No fresh runtime result is claimed. |
 | No tracked frontend files, domain logic, SAM templates or GitHub Actions workflows are present. The `frontend/`, `infrastructure/`, `data/` and `docs/` directories have no implementation files. | Everything below is proposed. No assumption about AWS accounts or other external resources. |
 
+The current branch now includes the P0 case detail, history, worker-list, reviewer-queue, review and receipt routes. They are exercised with a shared, loopback-only demo listener and a process-local repository. This does not establish hosted Cognito authentication, durable storage, or AWS integration.
+
 ## 2. Boundaries and decisions
 
 Use one modular monolith. The same services must handle local HTTP and Lambda events. A single transactional boundary avoids distributed coordination between loss, cases and history. A failure can affect all routes, so cap retries, scope access to each operation and measure latency before considering separation.
@@ -69,10 +71,10 @@ Keep `com.menix.backend.BackendApplication`. Dependencies flow from controllers 
 | `controller` | Preserve SystemController. Bind HTTP, validate DTOs and map responses. No persistence calls. |
 | `security` | Verified principal, identity binding, role and resource policy checks. Default deny. |
 | `dto` | Explicit request and response records for API.md. Never expose DynamoDB keys. |
-| `service` | Own use cases, admission checks, expected versions and transaction composition |
+| `service` | Own use cases, admission checks, expected versions and transaction composition. `CaseService` currently handles the P0 case lifecycle. |
 | `engine` | Pure classification and exact money calculations. No clock, network or identity lookup. |
 | `model` | Worksite, shift evidence, order version, calculation, case, receipt and correction invariants |
-| `repository` | Key construction, bounded queries, consistent reads and atomic command execution. Keep SDK types here. |
+| `repository` | Key construction, bounded queries, consistent reads and atomic command execution. Keep SDK types here. `DemoShramShieldRepository` is only process-local fixture state; a durable DynamoDB adapter remains pending. |
 | `exception` | Translate domain failures with one controller advice plus matching security error handlers |
 | `event` | Immutable audit event values written in the same transaction. No asynchronous event bus. |
 | `enums` | Closed sets for state, action, reason and classification codes |
