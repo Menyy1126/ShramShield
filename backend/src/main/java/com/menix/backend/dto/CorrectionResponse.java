@@ -9,5 +9,6 @@ public record CorrectionResponse(String correctionId, String caseId, CorrectionS
                                  int correctionVersion, int beforeRevision, Integer afterRevision,
                                  String reason, List<Change> changes, String reviewReason, int caseVersion) {
     public record Change(String shiftId, Integer oldEvidenceVersion, Integer newEvidenceVersion,
-                         PayStatus oldPayStatus, PayStatus newPayStatus) { }
+                         PayStatus oldPayStatus, PayStatus newPayStatus, PayStatus proposedPayStatus,
+                         Long proposedRetainedPayPaise, Long proposedScheduledPayPaise) { }
 }

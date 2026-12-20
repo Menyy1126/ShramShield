@@ -9,6 +9,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record ShiftResponse(String shiftId, String siteId, LocalDate workDate, Instant startAt, Instant endAt,
-                            int scheduledWorkingMinutes, String classification, EvidenceStatus verificationStatus,
+                            int scheduledWorkingMinutes, int affectedMinutes, Long expectedCancelledPayPaise, String classification, EvidenceStatus verificationStatus,
                             PayStatus payStatus, int evidenceVersion, List<RestrictionReference> applicableOrders,
                             Long lossPaise, String reasonCode) { }

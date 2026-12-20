@@ -9,6 +9,9 @@ import com.menix.backend.model.Restriction;
 import com.menix.backend.model.Shift;
 import com.menix.backend.model.Worker;
 import com.menix.backend.model.Worksite;
+import com.menix.backend.model.ActorPrincipal;
+import com.menix.backend.model.CaseEvent;
+import com.menix.backend.model.AssistanceReceipt;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +34,10 @@ public interface ShramShieldRepository {
     List<CalculationRevision> findCalculationRevisions(String caseId);
     void commitCorrection(List<Shift> updatedShifts, CalculationRevision revision,
                           AssistanceCase updatedCase, Correction correction);
+    List<AssistanceCase> visibleCases(ActorPrincipal actor, String period);
+    List<CaseEvent> history(String caseId);
+    void advance(AssistanceCase before, AssistanceCase after, CaseEvent event, AssistanceReceipt receipt,
+                 String evidenceRef, ActorPrincipal actor);
     String nextCorrectionId();
     String nextCaseId();
 }

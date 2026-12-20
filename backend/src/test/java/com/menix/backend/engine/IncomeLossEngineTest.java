@@ -107,6 +107,8 @@ class IncomeLossEngineTest {
         var impact = engine.assessImpact("W001", "P001", "DEC2026", null, 1, List.of(line, line),
                 List.of(receipt), Instant.parse("2026-12-20T00:00:00Z"));
         assertEquals(50_000L, impact.estimatedLossPaise());
+        assertEquals(1, impact.restrictionAffectedShifts());
+        assertEquals(1, impact.verifiedUnpaidShifts());
         assertEquals(70_000L, impact.confirmedSupportPaise());
         assertEquals(0L, impact.remainingGapPaise());
         assertThrows(IllegalArgumentException.class,

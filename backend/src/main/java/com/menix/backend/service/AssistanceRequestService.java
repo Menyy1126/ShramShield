@@ -32,14 +32,17 @@ public class AssistanceRequestService {
 
     public AssistanceRequestResponse submit(ActorPrincipal actor, AssistanceRequestRequest request, String key) {
         requireWorker(actor);
-        return idempotency.execute(actor.subjectId(), "POST:/api/v1/assistance-requests", key,
-                request.toString(), () -> {
+        return idempotency.execute(actor, "POST:/api/v1/assistance-requests", key,
+                null, request, AssistanceRequestResponse.class, () -> {
                     AssistanceProgramme programme = repository.findProgrammes(request.periodId()).stream()
                             .filter(item -> item.programId().equals(request.programId())).findFirst()
                             .orElseThrow(() -> new DomainException(HttpStatus.NOT_FOUND, "PROGRAMME_NOT_FOUND",
                                     "The programme period was not found."));
                     AssistanceCase existing = repository.findCase(actor.workerId(), request.programId(), request.periodId()).orElse(null);
                     ImpactResponse current = impactService.impact(actor, request.programId(), request.periodId());
+                    if (!actor.programIds().contains(request.programId()) || (existing != null && !actor.permits(existing))) {
+                        throw new DomainException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Programme unavailable.");
+                    }
                     if (existing != null) return response("EXISTING", existing);
                     if (!programme.openAt(Instant.now())) throw conflict("PROGRAMME_CLOSED", "This programme period is not accepting requests.");
                     if (current.pendingShifts() > 0 || current.estimatedLossPaise() == null) {
@@ -54,8 +57,9 @@ public class AssistanceRequestService {
                             AssistanceStatus.SUBMITTED, 1, current.calculationRevision(), current.estimatedLossPaise(),
                             0, current.estimatedLossPaise(), List.of(), null);
                     CalculationRevision revision = new CalculationRevision(caseId, current.calculationRevision(),
-                            current.affectedShifts(), current.pendingShifts(), current.estimatedLossPaise(), 0,
-                            current.estimatedLossPaise(), Instant.now(), "Case created from the current verified impact.",
+                            current.restrictionAffectedShifts(), current.verifiedUnpaidShifts(),
+                            current.pendingShifts(), current.estimatedLossPaise(), 0, current.estimatedLossPaise(),
+                            Instant.now(), "Case created from the current verified impact.",
                             impactService.snapshotLines(actor, request.periodId()));
                     var result = repository.createCaseWithRevision(created, revision);
                     return response(result.created() ? "CREATED" : "EXISTING", result.assistanceCase());

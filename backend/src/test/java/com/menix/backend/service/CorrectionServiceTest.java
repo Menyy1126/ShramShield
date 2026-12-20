@@ -64,11 +64,16 @@ class CorrectionServiceTest {
                     new AttendanceEvidence(EvidenceStatus.VERIFIED, true, true, List.of(interval), PayStatus.UNPAID, 0L)));
         }
         revisions.clear();
-        revisions.add(new CalculationRevision("REQ-001", 1, 15, 0, 1_200_000L, 500_000L, 700_000L,
+        revisions.add(new CalculationRevision("REQ-001", 1, 15, 15, 0, 1_200_000L, 500_000L, 700_000L,
                 Instant.parse("2026-12-20T04:45:00Z"), "Original snapshot", shifts.values().stream().map(shift ->
                 new IncomeLossBreakdown(shift.shiftId(), 480, 80_000L, 0L, 80_000L, "LOSS", "original loss", List.of())).toList()));
         lenient().when(repository.findWorker("W001")).thenReturn(Optional.of(worker));
         lenient().when(repository.findCaseById("REQ-001")).thenAnswer(ignored -> Optional.of(caseRef.get()));
+        lenient().when(repository.findCase("W001", "P001", "DEC2026")).thenAnswer(ignored -> Optional.of(caseRef.get()));
+        lenient().when(repository.findProgrammes("DEC2026")).thenReturn(List.of(new AssistanceProgramme(
+                "P001", "Winter support", "DEC2026", "December 2026",
+                Instant.parse("2026-12-01T00:00:00Z"), Instant.parse("2027-01-01T00:00:00Z"),
+                Instant.parse("2026-12-01T00:00:00Z"), Instant.parse("2026-12-31T23:59:59Z"), true)));
         lenient().when(repository.findCorrection("COR-001")).thenAnswer(ignored -> Optional.of(correctionRef.get()));
         lenient().when(repository.findShift(eq("W001"), anyString())).thenAnswer(invocation -> Optional.ofNullable(shifts.get(invocation.getArgument(1))));
         lenient().when(repository.findShifts("W001", "DEC2026")).thenAnswer(ignored -> shifts.values().stream().toList());
@@ -107,11 +112,22 @@ class CorrectionServiceTest {
         assertEquals(1, revisions.getFirst().revision());
         assertEquals(1_200_000L, revisions.getFirst().estimatedLossPaise());
         assertEquals(2, revisions.getLast().revision());
+        assertEquals(15, revisions.getLast().restrictionAffectedShifts());
+        assertEquals(13, revisions.getLast().verifiedUnpaidShifts());
         assertEquals(500_000L, revisions.getLast().confirmedSupportPaise());
         assertEquals(2, shifts.get("S14").evidenceVersion());
         assertEquals(AssistanceStatus.SUPPORT_RECORDED, caseRef.get().status());
         assertEquals("COR-001", correctionRef.get().correctionId());
         assertEquals(CorrectionStatus.VERIFIED, correctionRef.get().status());
+
+        var impact = new ImpactService(repository, new RestrictionEngine(), new IncomeLossEngine())
+                .impact(new ActorPrincipal("demo-worker-W001", ActorRole.WORKER, "W001", "A"), "P001", "DEC2026");
+        assertEquals(15, impact.restrictionAffectedShifts());
+        assertEquals(15, impact.affectedShifts());
+        assertEquals(13, impact.verifiedUnpaidShifts());
+        assertEquals(1_040_000L, impact.estimatedLossPaise());
+        assertEquals(500_000L, impact.confirmedSupportPaise());
+        assertEquals(540_000L, impact.remainingGapPaise());
     }
 
     @Test

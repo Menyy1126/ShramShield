@@ -33,7 +33,8 @@ public class AssistanceRequestController {
                                                              HttpServletRequest request) {
         AssistanceRequestResponse result = service.submit(actors.current(request), body, key);
         boolean replayed = idempotency.wasReplay();
-        return ResponseEntity.status("CREATED".equals(result.resolution()) ? HttpStatus.CREATED : HttpStatus.OK)
+        return ResponseEntity.status(!replayed && "CREATED".equals(result.resolution()) ? HttpStatus.CREATED : HttpStatus.OK)
+                .eTag("\"case-" + result.caseVersion() + "\"")
                 .header("Idempotency-Replayed", Boolean.toString(replayed)).body(result);
     }
 }

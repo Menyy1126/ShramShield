@@ -103,7 +103,7 @@ class DemoApiIntegrationTests {
         assertTrue(response.body().contains("\"status\":\"PENDING\""));
 
         HttpResponse<String> replay = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
-        assertEquals(201, replay.statusCode());
+        assertEquals(200, replay.statusCode());
         assertEquals("true", replay.headers().firstValue("Idempotency-Replayed").orElse(null));
         assertTrue(replay.body().contains("\"correctionId\":\"COR-001\""));
 
