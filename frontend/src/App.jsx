@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Component, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -7,7 +7,8 @@ import {
   ShieldCheck, WalletCards,
 } from 'lucide-react';
 import {
-  api, etagFrom, formatRupees, newIdempotencyKey, PERIOD_ID, PROGRAM_ID, safeApiError,
+  api, etagFrom, formatRupees, newIdempotencyKey, PERIOD_ID, PROGRAM_ID, reviewerApi,
+  rupeesToPaise, safeApiError,
 } from './api';
 
 const STATUSES = ['SUBMITTED', 'UNDER_REVIEW', 'ACCEPTED', 'SUPPORT_RECORDED'];
@@ -30,8 +31,16 @@ function useRemote(loader, dependencies = []) {
   useEffect(() => {
     let active = true;
     setState((current) => ({ ...current, loading: true, error: null }));
-    Promise.resolve().then(loader).then((response) => {
-      if (active) setState({ loading: false, data: response.data, response, error: null });
+    Promise.resolve().then(loader).then((result) => {
+      const isHttpResponse = result && typeof result === 'object'
+        && Object.hasOwn(result, 'data') && Object.hasOwn(result, 'headers')
+        && Object.hasOwn(result, 'status');
+      if (active) setState({
+        loading: false,
+        data: isHttpResponse ? result.data : result,
+        response: isHttpResponse ? result : null,
+        error: null,
+      });
     }).catch((failure) => {
       if (active) setState({ loading: false, data: null, response: null, error: safeApiError(failure) });
     });
@@ -40,6 +49,27 @@ function useRemote(loader, dependencies = []) {
   }, [...dependencies, attempt]);
 
   return { ...state, reload };
+}
+
+class AppErrorBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <main className="error-boundary" role="alert">
+        <h1>{this.props.title}</h1>
+        <p>{this.props.message}</p>
+        <button className="button button-primary" type="button" onClick={() => window.location.reload()}>
+          <RefreshCw size={17} aria-hidden="true" />{this.props.retry}
+        </button>
+      </main>;
+    }
+    return this.props.children;
+  }
 }
 
 function Loading({ label }) {
@@ -109,6 +139,9 @@ function Header({ coordinator = false }) {
           </Link>
         ))}
       </nav>
+      <Link className="demo-switch" to={coordinator ? '/worker' : '/review'}>
+        {t(coordinator ? 'workerDemo' : 'coordinatorDemo')}
+      </Link>
       <LanguageButton />
     </div>
   </header>;
@@ -244,7 +277,8 @@ function HomePage() {
       <aside className="dashboard-aside">
         <section className="side-summary">
           <h2>{t('glance')}</h2>
-          <div className="metric-row"><span>{t('affectedShifts')}</span><strong>{impact.data.affectedShifts}</strong></div>
+          <div className="metric-row"><span>{t('restrictionAffectedShifts')}</span><strong>{impact.data.restrictionAffectedShifts}</strong></div>
+          <div className="metric-row"><span>{t('verifiedUnpaidShifts')}</span><strong>{impact.data.verifiedUnpaidShifts}</strong></div>
           <div className="metric-row"><span>{t('pendingShifts')}</span><strong>{impact.data.pendingShifts}</strong></div>
           <div className="metric-row"><span>{t('latest')}</span><strong className="date-value">{dateFormat(impact.data.snapshotAt, i18n.language, true)}</strong></div>
           {currentCase && <div className="case-preview"><span>{t('currentCase')}</span><strong>{currentCase.caseId}</strong><StatusBadge status={currentCase.status} t={t} /></div>}
@@ -353,12 +387,12 @@ function RequestPage() {
   const selectedProgram = catalogue.data?.programmes.find((program) => programKey(program) === selectedKey);
   const selectedPair = [selectedProgram?.programId || null, selectedProgram?.periodId || null];
   const current = useRemote(async () => {
-    if (!selectedProgram) return { data: null };
+    if (!selectedProgram) return null;
     const [impact, cases] = await Promise.all([
       api.impact(selectedProgram.programId, selectedProgram.periodId),
       api.myCases(selectedProgram.programId, selectedProgram.periodId),
     ]);
-    return { data: { impact: impact.data, cases: cases.data.items || [] } };
+    return { impact: impact.data, cases: cases.data.items || [] };
   }, selectedPair);
 
   const resolveStatus = async () => {
@@ -454,7 +488,8 @@ function RequestPage() {
         <h2>{t('reviewBeforeSend')}</h2>
         <p>{selectedProgram.programLabel} · {selectedProgram.periodLabel}</p>
         <dl><CurrencyLine label={t('estimatedLoss')} paise={impact.estimatedLossPaise} language={i18n.language} />
-          <div className="currency-line"><dt>{t('affectedShifts')}</dt><dd>{impact.affectedShifts}</dd></div>
+          <div className="currency-line"><dt>{t('restrictionAffectedShifts')}</dt><dd>{impact.restrictionAffectedShifts}</dd></div>
+          <div className="currency-line"><dt>{t('verifiedUnpaidShifts')}</dt><dd>{impact.verifiedUnpaidShifts}</dd></div>
           {impact.pendingShifts > 0 && <div className="currency-line"><dt>{t('pendingShifts')}</dt><dd>{impact.pendingShifts}</dd></div>}
         </dl>
         <p className="warning-note">{t('estimateWarning')}</p>
@@ -584,11 +619,12 @@ function CorrectionReportPage() {
       shiftId,
       expectedEvidenceVersion: shifts.find((row) => row.shiftId === shiftId).evidenceVersion,
       changeType: 'PAYMENT_STATUS',
-      proposed: { payStatus: 'PAID', retainedPayPaise: Number(retained[shiftId] || 0) },
+      proposed: { payStatus: 'PAID', retainedPayPaise: rupeesToPaise(retained[shiftId]) },
     })),
   });
   const submit = async () => {
     if (!intent && (!selected.length || reason.trim().length < 1 || reason.trim().length > 500)) return;
+    if (!intent && selected.some((shiftId) => rupeesToPaise(retained[shiftId]) === null)) return;
     const next = intent || { key: newIdempotencyKey(), body: createPayload(), etag: etagFrom(detail) };
     setIntent(next); setBusy(true); setError(null);
     try {
@@ -614,8 +650,8 @@ function CorrectionReportPage() {
           <span><strong>{shift.shiftId} · {dateFormat(shift.workDate, i18n.language)}</strong><small>{t(`code_${shift.payStatus}`, { defaultValue: shift.payStatus })} · {formatRupees(shift.lossPaise, i18n.language)} {t('loss').toLowerCase()}</small></span>
         </label>)}
       </fieldset>
-      {selected.map((id) => <label className="field-label" key={`amount-${id}`}>{id} · {t('amountInPaise')}
-        <input className="field-control" type="number" min="0" step="1" value={retained[id] ?? ''}
+      {selected.map((id) => <label className="field-label" key={`amount-${id}`}>{id} · {t('amountRupees')} <span className="required">{t('required')}</span>
+        <input className="field-control" type="number" min="0" step="0.01" required value={retained[id] ?? ''}
           onChange={(event) => setRetained((values) => ({ ...values, [id]: event.target.value }))} disabled={Boolean(intent) || Boolean(detail.data.pendingCorrectionId)} />
       </label>)}
       <label className="field-label">{t('correctionReason')} <span className="required">{t('required')}</span>
@@ -638,7 +674,7 @@ function CoordinatorQueuePage() {
   const [nextCursor, setNextCursor] = useState(null);
   const [pageError, setPageError] = useState(null);
   const [paging, setPaging] = useState(false);
-  const remote = useRemote(() => api.reviewerQueue(PERIOD_ID, status || undefined), [status]);
+  const remote = useRemote(() => reviewerApi.reviewerQueue(PERIOD_ID, status || undefined), [status]);
   useEffect(() => {
     setMoreCases([]);
     setPageError(null);
@@ -650,7 +686,7 @@ function CoordinatorQueuePage() {
     if (!nextCursor || paging) return;
     setPaging(true); setPageError(null);
     try {
-      const response = await api.reviewerQueue(PERIOD_ID, status || undefined, nextCursor);
+      const response = await reviewerApi.reviewerQueue(PERIOD_ID, status || undefined, nextCursor);
       setMoreCases((items) => [...items, ...(response.data.items || [])]);
       setNextCursor(response.data.nextCursor);
     } catch (error) { setPageError(safeApiError(error)); }
@@ -686,12 +722,9 @@ function CaseDetailPage() {
   const [writeError, setWriteError] = useState(null);
   const [busy, setBusy] = useState(false);
   const remote = useRemote(async () => {
-    const detail = await api.caseDetail(caseId);
-    const [history, shifts] = await Promise.all([
-      api.caseHistory(caseId),
-      api.shifts(detail.data.programId, detail.data.periodId),
-    ]);
-    return { detail, history: history.data.items || [], shifts: shifts.data.items || [] };
+    const detail = await reviewerApi.caseDetail(caseId);
+    const history = await reviewerApi.caseHistory(caseId);
+    return { detail, history: history.data.items || [], lines: detail.data.lines || [] };
   }, [caseId]);
   const doReview = async (action) => {
     if (!reason.trim()) return;
@@ -702,7 +735,7 @@ function CaseDetailPage() {
     };
     setIntent(next); setBusy(true); setWriteError(null);
     try {
-      await api.reviewCase(caseId, next.body, next.key, next.etag);
+      await reviewerApi.reviewCase(caseId, next.body, next.key, next.etag);
       remote.reload();
       setReason(''); setIntent(null);
     } catch (failure) {
@@ -715,7 +748,7 @@ function CaseDetailPage() {
   };
   if (remote.loading) return <Shell coordinator><PageHeading backTo="/review" backLabel={t('queue')} title={t('review')} /><Loading label={t('loading')} /></Shell>;
   if (remote.error) return <Shell coordinator><PageHeading backTo="/review" backLabel={t('queue')} title={t('review')} /><ErrorState error={remote.error} onRetry={remote.reload} t={t} /></Shell>;
-  const { detail: response, history, shifts } = remote.data;
+  const { detail: response, history, lines } = remote.data;
   const detail = response.data;
   const etag = etagFrom(response);
   return <Shell coordinator>
@@ -732,7 +765,11 @@ function CaseDetailPage() {
           {detail.receipts?.map((receipt) => <div className="receipt-line" key={receipt.receiptId}><BadgeCheck size={18} />{formatRupees(receipt.amountPaise, i18n.language)} · {dateFormat(receipt.receivedOn, i18n.language)}</div>)}
         </div>
         <section className="detail-section"><h2>{t('shifts')}</h2>
-          {shifts.map((shift) => <ShiftRow key={shift.shiftId} shift={shift} language={i18n.language} t={t} />)}
+          {lines.length ? lines.map((line) => <div className="revision-line" key={line.shiftId}>
+            <strong>{line.shiftId}</strong> · {t('restrictionAffectedMinutes')}: {line.restrictionAffectedMinutes} · {t('loss')}: {formatRupees(line.lossPaise, i18n.language)}
+            <p>{t(`reasonCode_${line.reasonCode}`, { defaultValue: line.explanation })}</p>
+            {line.applicableOrders?.map((order) => <small key={`${order.orderId}-${order.revision}`}>{order.orderId} v{order.revision} · {order.sourceRef}</small>)}
+          </div>) : <EmptyState title={t('noData')} body={t('noData')} />}
         </section>
         {history.length > 0 && <section className="timeline-section"><h2>{t('timeline')}</h2><ol className="timeline-list">{history.map((event) => <li key={event.eventId}>
           <span className="timeline-dot" /><div><div className="timeline-heading"><strong>{t(`event_${event.action}`, { defaultValue: event.action?.replaceAll('_', ' ') })}</strong><time>{dateFormat(event.occurredAt, i18n.language, true)}</time></div><p>{event.reason}</p></div>
@@ -761,22 +798,28 @@ function ReceiptPage() {
   const { caseId } = useParams();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ providerId: 'NGO1', providerReference: '', amountPaise: '', receivedOn: '', evidenceRef: '' });
+  const [form, setForm] = useState({ providerId: 'NGO1', providerReference: '', amountRupees: '', receivedOn: '', evidenceRef: '' });
   const [intent, setIntent] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const remote = useRemote(() => api.caseDetail(caseId), [caseId]);
+  const remote = useRemote(() => reviewerApi.caseDetail(caseId), [caseId]);
   const update = (key) => (event) => setForm((value) => ({ ...value, [key]: event.target.value }));
   const submit = async (event) => {
     event.preventDefault();
     const next = intent || {
       key: newIdempotencyKey(),
-      body: { ...form, amountPaise: Number(form.amountPaise) },
+      body: {
+        providerId: form.providerId,
+        providerReference: form.providerReference,
+        amountPaise: rupeesToPaise(form.amountRupees),
+        receivedOn: form.receivedOn,
+        evidenceRef: form.evidenceRef,
+      },
       etag: etagFrom(remote.response),
     };
     setIntent(next); setBusy(true); setError(null);
     try {
-      await api.recordReceipt(caseId, next.body, next.key, next.etag);
+      await reviewerApi.recordReceipt(caseId, next.body, next.key, next.etag);
       navigate(`/review/${encodeURIComponent(caseId)}`, { replace: true });
     } catch (failure) {
       const safeError = safeApiError(failure);
@@ -800,15 +843,15 @@ function ReceiptPage() {
       {[
         ['providerId', t('provider'), 'text'],
         ['providerReference', t('providerReference'), 'text'],
-        ['amountPaise', t('amount'), 'number'],
+        ['amountRupees', t('amountRupees'), 'number'],
         ['receivedOn', t('receivedOn'), 'date'],
         ['evidenceRef', t('receiptEvidence'), 'text'],
       ].map(([key, label, type]) => <label className="field-label" key={key}>{label} <span className="required">{t('required')}</span>
-        <input className="field-control" required type={type} min={type === 'number' ? '1' : undefined} step={type === 'number' ? '1' : undefined}
+        <input className="field-control" required type={type} min={type === 'number' ? '0.01' : undefined} step={type === 'number' ? '0.01' : undefined}
           value={form[key]} onChange={update(key)} disabled={busy || Boolean(intent)} maxLength={type === 'text' ? 100 : undefined} />
       </label>)}
-      {Number(form.amountPaise) > remote.data.remainingGapPaise && <p className="inline-note">{t('overGapWarning')}</p>}
-      <button className="button button-primary button-wide" type="submit" disabled={busy || error?.status === 409 || (!error?.uncertain && Number(form.amountPaise) > remote.data.remainingGapPaise) || !etagFrom(remote.response)}>{busy ? t('loading') : error?.uncertain ? t('retrySame') : t('saveReceipt')}</button>
+      {rupeesToPaise(form.amountRupees) > remote.data.remainingGapPaise && <p className="inline-note">{t('overGapWarning')}</p>}
+      <button className="button button-primary button-wide" type="submit" disabled={busy || error?.status === 409 || rupeesToPaise(form.amountRupees) === null || (!error?.uncertain && rupeesToPaise(form.amountRupees) > remote.data.remainingGapPaise) || !etagFrom(remote.response)}>{busy ? t('loading') : error?.uncertain ? t('retrySame') : t('saveReceipt')}</button>
     </form>
   </Shell>;
 }
@@ -824,7 +867,7 @@ function CorrectionComparisonPage() {
   const [busy, setBusy] = useState(false);
   const remote = useRemote(async () => {
     const [correction, detail, history] = await Promise.all([
-      api.corrections(correctionId), api.caseDetail(caseId), api.caseHistory(caseId),
+      reviewerApi.corrections(correctionId), reviewerApi.caseDetail(caseId), reviewerApi.caseHistory(caseId),
     ]);
     return { correction, detail, history: history.data.items || [] };
   }, [caseId, correctionId]);
@@ -837,7 +880,7 @@ function CorrectionComparisonPage() {
     };
     setIntent(next); setBusy(true); setWriteError(null);
     try {
-      const response = await api.reviewCorrection(correctionId, next.body, next.key, next.etag);
+      const response = await reviewerApi.reviewCorrection(correctionId, next.body, next.key, next.etag);
       setResult(response.data);
     } catch (failure) {
       const safeError = safeApiError(failure);
@@ -850,6 +893,7 @@ function CorrectionComparisonPage() {
   if (remote.error) return <Shell coordinator><ErrorState error={remote.error} onRetry={remote.reload} t={t} /></Shell>;
   const correction = remote.data.correction.data;
   const detail = remote.data.detail.data;
+  const correctionStatus = result?.status || correction.status;
   const revisions = detail.revisions || [];
   const before = revisions.find((item) => item.revision === correction.beforeRevision);
   const after = correction.afterRevision ? revisions.find((item) => item.revision === correction.afterRevision) : null;
@@ -867,7 +911,7 @@ function CorrectionComparisonPage() {
       {writeError && <ErrorState error={writeError} onRetry={writeError.status === 409 ? () => { setIntent(null); setWriteError(null); remote.reload(); } : undefined} t={t} />}
       {writeError?.uncertain && <button className="button button-outline" type="button" onClick={remote.reload}>{t('checkStatus')}</button>}
       <section className="case-card">
-        <div className="case-topline"><span>{t('status')}</span><StatusBadge status={correction.status} t={t} /></div>
+        <div className="case-topline"><span>{t('status')}</span><StatusBadge status={correctionStatus} t={t} /></div>
         <div className="case-topline"><span>{t('revision')}</span><strong>{correction.beforeRevision}{correction.afterRevision ? ` → ${correction.afterRevision}` : ''}</strong></div>
         <p>{correction.reason}</p>
         <div className="change-list">{correction.changes?.map((change) => <div className="change-row" key={change.shiftId}>
@@ -882,8 +926,8 @@ function CorrectionComparisonPage() {
         <div className="comparison-row"><span>{t('confirmedSupport')}</span><span>{formatRupees(detail.confirmedSupportPaise, i18n.language)} · {t('unchanged')}</span></div>
         {completed.explanation && <p className="inline-note">{completed.explanation}</p>}
       </section>}
-      {!completed && correction.status === 'PENDING' && <div className="feedback feedback-warning"><Clock3 size={20} /><div><strong>{t('status_PENDING')}</strong><p>{t('pendingCorrectionExplanation')}</p></div></div>}
-      {correction.status === 'PENDING' && <section className="review-actions review-correction-actions">
+      {!completed && correctionStatus === 'PENDING' && <div className="feedback feedback-warning"><Clock3 size={20} /><div><strong>{t('status_PENDING')}</strong><p>{t('pendingCorrectionExplanation')}</p></div></div>}
+      {correctionStatus === 'PENDING' && <section className="review-actions review-correction-actions">
         <h2>{t('reviewCorrection')}</h2>
         <label className="field-label">{t('decisionReason')}<textarea className="field-control textarea" required maxLength={500} value={reason} disabled={Boolean(intent)} onChange={(event) => setReason(event.target.value)} /></label>
         <div className="action-row">
@@ -891,7 +935,7 @@ function CorrectionComparisonPage() {
           <button className="button button-outline" type="button" disabled={busy || !reason.trim() || Boolean(intent) || writeError?.status === 409} onClick={() => review('REJECT')}>{t('reject')}</button>
         </div>
       </section>}
-      {(result || correction.status !== 'PENDING') && <div className="action-row">
+      {(result || correctionStatus !== 'PENDING') && <div className="action-row">
         <Link className="button button-outline" to={`/review/${encodeURIComponent(caseId)}`}>{t('review')}</Link>
         <button className="button button-primary" type="button" onClick={() => navigate('/review')}>{t('queue')}</button>
       </div>}
@@ -947,7 +991,11 @@ function App() {
   }, [location.pathname, t]);
   useEffect(() => { document.title = `${title} · ShramShield`; }, [title]);
 
-  return <Routes>
+  return <AppErrorBoundary
+    title={t('appErrorTitle')}
+    message={t('appErrorMessage')}
+    retry={t('reloadApplication')}
+  ><Routes>
     <Route path="/" element={<LandingPage />} />
     <Route path="/worker" element={<HomePage />} />
     <Route path="/worker/breakdown" element={<BreakdownPage />} />
@@ -960,7 +1008,7 @@ function App() {
     <Route path="/review/:caseId/support" element={<ReceiptPage />} />
     <Route path="/review/:caseId/correction/:correctionId" element={<CorrectionComparisonPage />} />
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes>;
+  </Routes></AppErrorBoundary>;
 }
 
 export default App;

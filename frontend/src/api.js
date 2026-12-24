@@ -3,23 +3,30 @@ import axios from 'axios';
 export const PROGRAM_ID = 'P001';
 export const PERIOD_ID = 'DEC2026';
 
-export const apiClient = axios.create({
-  baseURL: '/api/v1',
-  timeout: 12000,
-  headers: { Accept: 'application/json' },
-});
+function createApiClient(baseURL) {
+  const client = axios.create({
+    baseURL,
+    timeout: 12000,
+    headers: { Accept: 'application/json' },
+  });
+
+  client.interceptors.request.use((config) => {
+    if (config.data !== undefined) config.headers['Content-Type'] = 'application/json';
+    if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+    return config;
+  });
+
+  return client;
+}
 
 let accessToken = null;
+
+export const apiClient = createApiClient('/api/v1');
+export const reviewerApiClient = createApiClient('/reviewer-api/v1');
 
 export function setAccessToken(token) {
   accessToken = token || null;
 }
-
-apiClient.interceptors.request.use((config) => {
-  if (config.data !== undefined) config.headers['Content-Type'] = 'application/json';
-  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
-  return config;
-});
 
 function queryPair(programId = PROGRAM_ID, periodId = PERIOD_ID) {
   return { programId, periodId };
@@ -48,18 +55,28 @@ export const api = {
     apiClient.patch(`/corrections/${encodeURIComponent(id)}/review`, body, {
       headers: { 'Idempotency-Key': key, 'If-Match': etag },
     }),
+  restrictions: (siteId, periodId = PERIOD_ID) =>
+    apiClient.get('/restrictions', { params: { siteId, periodId } }),
+};
+
+export const reviewerApi = {
+  caseDetail: (id) => reviewerApiClient.get(`/assistance-requests/${encodeURIComponent(id)}`),
+  caseHistory: (id, cursor) => reviewerApiClient.get(`/assistance-requests/${encodeURIComponent(id)}/history`, { params: { limit: 50, cursor } }),
+  corrections: (id) => reviewerApiClient.get(`/corrections/${encodeURIComponent(id)}`),
+  reviewCorrection: (id, body, key, etag) =>
+    reviewerApiClient.patch(`/corrections/${encodeURIComponent(id)}/review`, body, {
+      headers: { 'Idempotency-Key': key, 'If-Match': etag },
+    }),
   reviewerQueue: (periodId = PERIOD_ID, status, cursor) =>
-    apiClient.get('/reviewer/requests', { params: { periodId, limit: 50, ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) } }),
+    reviewerApiClient.get('/reviewer/requests', { params: { periodId, limit: 50, ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) } }),
   reviewCase: (id, body, key, etag) =>
-    apiClient.patch(`/assistance-requests/${encodeURIComponent(id)}/review`, body, {
+    reviewerApiClient.patch(`/assistance-requests/${encodeURIComponent(id)}/review`, body, {
       headers: { 'Idempotency-Key': key, 'If-Match': etag },
     }),
   recordReceipt: (id, body, key, etag) =>
-    apiClient.post(`/assistance-requests/${encodeURIComponent(id)}/receipts`, body, {
+    reviewerApiClient.post(`/assistance-requests/${encodeURIComponent(id)}/receipts`, body, {
       headers: { 'Idempotency-Key': key, 'If-Match': etag },
     }),
-  restrictions: (siteId, periodId = PERIOD_ID) =>
-    apiClient.get('/restrictions', { params: { siteId, periodId } }),
 };
 
 export function newIdempotencyKey() {
@@ -94,6 +111,15 @@ export function formatRupees(paise, language = 'en') {
     maximumFractionDigits: 2,
   }).format(paise / 100);
   return `₹${amount}`;
+}
+
+export function rupeesToPaise(value) {
+  const match = String(value).trim().match(/^(\d+)(?:\.(\d{1,2}))?$/);
+  if (!match) return null;
+  const wholeRupees = match[1].replace(/^0+(?=\d)/, '');
+  if (wholeRupees.length > 14) return null;
+  const paise = BigInt(wholeRupees) * 100n + BigInt((match[2] || '').padEnd(2, '0') || '0');
+  return paise <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(paise) : null;
 }
 
 export function etagFrom(response) {

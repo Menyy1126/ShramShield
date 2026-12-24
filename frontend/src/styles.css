@@ -57,6 +57,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav-link.nav-active::after { position: absolute; content: ""; height: 3px; left: .75rem; right: .75rem; bottom: 0; background: var(--accent); border-radius: 4px; }
 .language-button { display: inline-flex; gap: .45rem; align-items: center; justify-content: center; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--divider); color: var(--brand); background: white; border-radius: .5rem; cursor: pointer; font-weight: 650; }
 .language-button:hover { border-color: var(--accent); }
+.demo-switch { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .35rem .55rem; border: 1px solid var(--accent-strong); border-radius: .5rem; color: var(--accent-strong); font-size: .82rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.demo-switch:hover { background: #eff8f6; }
+.error-boundary { width: min(760px, 100%); margin: 3rem auto; padding: 1.5rem; background: white; border: 1px solid var(--divider); border-left: 4px solid var(--error); border-radius: 8px; }
+.error-boundary h1 { margin-top: 0; color: var(--brand); font-size: 1.4rem; }
+.error-boundary p { color: var(--muted); }
 .demo-banner { display: flex; gap: .65rem; align-items: flex-start; background: #eff8f6; border-bottom: 1px solid #bfdbd7; color: #123047; padding: .65rem max(1rem, calc((100% - 1200px) / 2)); font-size: .88rem; line-height: 1.5; }
 .demo-banner svg { flex: 0 0 auto; margin-top: .12rem; color: var(--accent-strong); }
 .main-content { width: min(1200px, 100%); margin: 0 auto; padding: 2rem 1rem 3rem; flex: 1; }
@@ -243,6 +248,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 767px) {
   .desktop-nav { display: none; }
   .header-inner { min-height: 60px; }
+  .header-inner { gap: .3rem; padding-left: .75rem; padding-right: .75rem; }
+  .wordmark { font-size: 1rem; gap: .4rem; }
+  .demo-switch { font-size: .72rem; padding-left: .4rem; padding-right: .4rem; }
+  .language-button { gap: .3rem; padding-left: .3rem; padding-right: .3rem; }
   .language-button { margin-left: auto; }
   .main-content { padding: 1.45rem 1rem 6rem; }
   .landing-layout, .dashboard-grid { grid-template-columns: 1fr; gap: 1.2rem; }
