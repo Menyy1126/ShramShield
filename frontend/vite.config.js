@@ -9,6 +9,11 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
+      '/reviewer-api': {
+        target: 'http://127.0.0.1:8082',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/reviewer-api/, '/api'),
+      },
       '/api': { target: 'http://127.0.0.1:8081', changeOrigin: true },
       '/actuator': { target: 'http://127.0.0.1:8081', changeOrigin: true },
     },
